@@ -534,46 +534,6 @@ img {
   margin: 0 0 10px
 }
 
-.stack-grid {
-  display: grid;
-  grid-template-columns: repeat(8,minmax(0,1fr));
-  gap: 9px
-}
-
-.stack-tile {
-  height: 74px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: transform .15s,background .15s
-}
-
-.stack-tile:hover {
-  transform: translateY(-2px);
-  background: var(--soft)
-}
-
-.stack-tile img {
-  height: 27px;
-  width: 27px;
-  object-fit: contain
-}
-
-.stack-tile span {
-  color: var(--muted);
-  font-size: 10px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 95%;
-  overflow: hidden
-}
-
 .stack-invert {
   filter: brightness(0)
 }
@@ -1005,10 +965,6 @@ img {
     width: 84px
   }
 
-  .stack-grid {
-    grid-template-columns: repeat(6,minmax(0,1fr))
-  }
-
   .overview-card {
     grid-template-columns: 1fr;
     padding: 17px
@@ -1063,15 +1019,6 @@ img {
 
   .section {
     margin-bottom: 29px
-  }
-
-  .stack-grid {
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    gap: 7px
-  }
-
-  .stack-tile {
-    height: 67px
   }
 
   .entry {
@@ -1156,69 +1103,6 @@ img {
 
 .contribution-fallback img {
   filter: grayscale(1)
-}
-
-/* Icon-forward technology stack matching the reference layout. */
-.stack-grid {
-  grid-template-columns: repeat(10,minmax(0,1fr));
-  gap: 9px
-}
-
-.stack-tile {
-  height: 63px;
-  position: relative;
-  gap: 0;
-  outline-offset: 2px;
-  cursor: default
-}
-
-.stack-tile img {
-  width: 30px;
-  height: 30px
-}
-
-.stack-tile::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 7px);
-  left: 50%;
-  transform: translate(-50%,4px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  white-space: nowrap;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--background);
-  background: var(--foreground);
-  padding: 5px 8px;
-  border-radius: 5px;
-  transition: opacity .12s,transform .12s;
-  z-index: 3
-}
-
-.stack-tile:hover::after,.stack-tile:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%,0)
-}
-
-.stack-fallback {
-  font-size: 19px!important;
-  font-weight: 650!important;
-  color: var(--foreground)!important;
-  max-width: 100%!important
-}
-
-.stack-subheading {
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--muted);
-  margin: 19px 0 10px
-}
-
-.stack-tools-grid {
-  grid-template-columns: repeat(10,minmax(0,1fr))
 }
 
 /* Compact independently expandable experience and project entries. */
@@ -1335,21 +1219,7 @@ img {
   color: var(--muted)
 }
 
-@media(max-width:700px) {
-  .stack-grid,.stack-tools-grid {
-    grid-template-columns: repeat(8,minmax(0,1fr))
-  }
-}
-
 @media(max-width:470px) {
-  .stack-grid,.stack-tools-grid {
-    grid-template-columns: repeat(5,minmax(0,1fr))
-  }
-
-  .stack-tile {
-    height: 60px
-  }
-
   .entry-period-summary {
     display: none
   }
@@ -1613,3 +1483,92 @@ img {
 
 .external-link-icon, .external-link-fallback { display: inline-block; flex: 0 0 auto; vertical-align: -0.12em; }
 [data-theme="dark"] .external-link-icon { filter: invert(1); }
+
+/* Categorized technology stack: visible labels, compact badges and responsive rows. */
+.stack-table {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background);
+}
+
+.stack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.stack-row + .stack-row {
+  border-top: 1px solid var(--border);
+}
+
+.stack-category {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 17px 14px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+  border-right: 1px dashed var(--border);
+}
+
+.stack-number {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.stack-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+}
+
+.stack-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.stack-badge img {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.stack-badge span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .stack-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stack-category {
+    border-right: 0;
+    padding: 13px 14px 0;
+  }
+  .stack-badges {
+    padding: 10px 14px 14px;
+  }
+}

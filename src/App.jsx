@@ -86,11 +86,21 @@ function InternshipStack({ items }) {
   return <div className="internship-stack" aria-label="Internship work areas">{items.map(item => <span className="internship-chip" key={item}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{internshipIcons[item]}</svg>{item}</span>)}</div>;
 }
 
-function StackTile({ item }) {
+function StackBadge({ item }) {
   const [imageFailed, setImageFailed] = useState(false);
-  return <div className="stack-tile" tabIndex={0} role="img" aria-label={item.name} data-label={item.name}>
-    {imageFailed || (!item.src && !item.icon) ? <span className="stack-fallback" aria-hidden="true">{item.name === 'Codex' ? '✳' : item.name.slice(0, 2)}</span> : <img className={item.invert ? 'stack-invert' : ''} src={item.src || 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
-  </div>;
+  const src = item.src || (item.icon && 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon);
+  return <li className="stack-badge">
+    {src && !imageFailed && <img className={item.invert ? 'stack-invert' : ''} src={src} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
+    <span>{item.name}</span>
+  </li>;
+}
+
+function TechnologyStack() {
+  const groups = [...stack, { name: 'AI tools', items: aiTools }];
+  return <div className="stack-table">{groups.map((group, index) => <div className="stack-row" key={group.name}>
+    <h3 className="stack-category"><span className="stack-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{group.name}</h3>
+    <ul className="stack-badges" aria-label={group.name}>{group.items.map(item => <StackBadge item={item} key={item.name}/>)}</ul>
+  </div>)}</div>;
 }
 
 function OrganizationLogo({ name, initials, src, school = false }) {
@@ -185,7 +195,7 @@ function App() {
 
       <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
 
-      <Section title="Stack" id="stack"><div className="stack-grid">{stack.map(item => <StackTile item={item} key={item.name}/>)}</div><h3 className="stack-subheading">AI Tools</h3><div className="stack-grid stack-tools-grid">{aiTools.map(item => <StackTile item={item} key={item.name}/>)}</div></Section>
+      <Section title="Stack" id="stack"><TechnologyStack/></Section>
 
       <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);

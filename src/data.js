@@ -117,35 +117,60 @@ export const projects = [
 ];
 
 export const stack = [
-  { name: 'Java', icon: 'java/java-original.svg' },
-  { name: 'Python', icon: 'python/python-original.svg' },
-  { name: 'TypeScript', icon: 'typescript/typescript-original.svg' },
-  { name: 'JavaScript', icon: 'javascript/javascript-original.svg' },
-  { name: 'React', icon: 'react/react-original.svg' },
-  { name: 'Spring Boot', icon: 'spring/spring-original.svg' },
-  { name: 'Next.js', icon: 'nextjs/nextjs-original.svg', invert: true },
-  { name: 'Node.js', icon: 'nodejs/nodejs-original.svg' },
-  { name: 'Express', icon: 'express/express-original.svg', invert: true },
-  { name: 'FastAPI', icon: 'fastapi/fastapi-original.svg' },
-  { name: 'PostgreSQL', icon: 'postgresql/postgresql-original.svg' },
-  { name: 'MySQL', icon: 'mysql/mysql-original.svg' },
-  { name: 'Supabase', icon: 'supabase/supabase-original.svg' },
-  { name: 'Firebase', icon: 'firebase/firebase-original.svg' },
-  { name: 'Docker', icon: 'docker/docker-original.svg' },
-  { name: 'Git', icon: 'git/git-original.svg' },
-  { name: 'GitHub', icon: 'github/github-original.svg', invert: true },
-  { name: 'Google Cloud Run', icon: 'googlecloud/googlecloud-original.svg' },
-  { name: 'SQL', icon: 'azuresqldatabase/azuresqldatabase-original.svg' },
-  { name: 'Pytest', icon: 'pytest/pytest-original.svg' },
-  { name: 'JUnit', icon: 'junit/junit-original.svg' },
-  { name: 'Vitest', icon: 'vitest/vitest-original.svg' },
-  { name: 'GitHub Actions', icon: 'githubactions/githubactions-original.svg' },
-  { name: 'Render', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/render.svg', invert: true },
-  { name: 'IndexedDB' },
-  { name: 'XGBoost' },
-  { name: 'RAG' },
-  { name: 'Semantic Search' },
-  { name: 'Cross-Encoder Reranking' },
+  {
+    name: 'Languages',
+    items: [
+      { name: 'Java', icon: 'java/java-original.svg' },
+      { name: 'Python', icon: 'python/python-original.svg' },
+      { name: 'TypeScript', icon: 'typescript/typescript-original.svg' },
+      { name: 'JavaScript', icon: 'javascript/javascript-original.svg' },
+      { name: 'SQL', icon: 'azuresqldatabase/azuresqldatabase-original.svg' },
+    ],
+  },
+  {
+    name: 'Frontend',
+    items: [
+      { name: 'React', icon: 'react/react-original.svg' },
+      { name: 'Next.js', icon: 'nextjs/nextjs-original.svg', invert: true },
+    ],
+  },
+  {
+    name: 'Backend',
+    items: [
+      { name: 'Spring Boot', icon: 'spring/spring-original.svg' },
+      { name: 'Node.js', icon: 'nodejs/nodejs-original.svg' },
+      { name: 'Express', icon: 'express/express-original.svg', invert: true },
+      { name: 'FastAPI', icon: 'fastapi/fastapi-original.svg' },
+    ],
+  },
+  {
+    name: 'Databases & storage',
+    items: [
+      { name: 'PostgreSQL', icon: 'postgresql/postgresql-original.svg' },
+      { name: 'MySQL', icon: 'mysql/mysql-original.svg' },
+      { name: 'Supabase', icon: 'supabase/supabase-original.svg' },
+      { name: 'Firebase', icon: 'firebase/firebase-original.svg' },
+      { name: 'IndexedDB' },
+    ],
+  },
+  {
+    name: 'Infrastructure',
+    items: [
+      { name: 'Docker', icon: 'docker/docker-original.svg' },
+      { name: 'Git', icon: 'git/git-original.svg' },
+      { name: 'GitHub', icon: 'github/github-original.svg', invert: true },
+      { name: 'GitHub Actions', icon: 'githubactions/githubactions-original.svg' },
+      { name: 'Render', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/render.svg', invert: true },
+    ],
+  },
+  {
+    name: 'AI & machine learning',
+    items: [
+      { name: 'XGBoost' },
+      { name: 'RAG' },
+      { name: 'Semantic Search' },
+    ],
+  },
 ];
 // Tool icons are visual identifiers, not a claim of endorsement or partnership.
 export const aiTools = [
