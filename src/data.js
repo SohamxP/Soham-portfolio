@@ -44,10 +44,11 @@ export const education = {
   honorsTrack: 'Highest Honors Track',
   honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025'],
   recognition: {
-    title: 'Tutor of the Month',
+    title: 'Tutor of the Month (2×)',
     issuer: 'UTA Learning Resource Center',
-    period: 'Oct/Nov 2026',
-    description: 'Recognized for outstanding contributions and dedication to student success as a Math Tutor.',
+    period: 'Aug/Sep & Oct/Nov 2026',
+    description: 'Recognized twice for outstanding contributions and dedication to student success as a Math Tutor.',
+    certificateTitle: 'Tutor of the Month — Oct/Nov 2026',
     certificate: '/tutor-of-the-month-uta-2026.jpg',
   },
   coursework: [

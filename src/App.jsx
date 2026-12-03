@@ -58,7 +58,7 @@ function EducationRecognition({ recognition }) {
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="certificate-dialog-inner">
         <div className="certificate-dialog-header">
-          <h3 id="certificate-title">{recognition.title}</h3>
+          <h3 id="certificate-title">{recognition.certificateTitle || recognition.title}</h3>
           <button type="button" className="certificate-close" aria-label="Close certificate" onClick={() => dialogRef.current?.close()}>
             <Icon name="close" size={20}/>
           </button>
