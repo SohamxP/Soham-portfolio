@@ -24,9 +24,7 @@ export const experience = [
     logo: 'https://e-sutra.com/api/settings/logo?type=light',
     title: 'Software Developer Intern',
     location: 'Mumbai, India',
-    type: 'Completed internship',
-    period: '06.2026 — 08.2026',
-    duration: '3 months',
+    period: 'Jun 2026 – Aug 2026',
     points: [
       'Reduced e-commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
       'Developed and optimized 10 REST API endpoints using Node.js, Express.js, and PostgreSQL, supporting search across 10+ product attributes, dynamic filtering, and server-side pagination while reducing redundant database queries by 50%.',
@@ -41,14 +39,15 @@ export const education = {
   initials: 'UTA',
   logo: 'https://cdn.prod.web.uta.edu/-/media/project/website/hr/images/belonging-engagement/erg/new-initials-logo.jpg?hash=1F856F32B7DC6579C3BC4B0BBF4BE427&mw=1050&rev=d1570e2789914c5ebd799204e9fc54c5&revision=d1570e27-8991-4c5e-bd79-9204e9fc54c5',
   degree: 'B.S. in Computer Science · Minor in Mathematics',
-  period: 'Expected 05.2028',
+  period: 'Expected May 2028',
   location: 'Arlington, Texas',
-  details: ['GPA: 3.75 / 4.00 · Highest Honors', 'Fundamentals of AI Certification'],
-  honors: ['Honor Roll', 'Freshman Distinction Roll', 'Dean’s List'],
+  details: ['GPA: 3.75 / 4.00', 'Fundamentals of AI Certification'],
+  honorsTrack: 'Highest Honors Track',
+  honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025'],
   recognition: {
     title: 'Tutor of the Month – Tutor Choice',
     issuer: 'UTA Learning Resource Center',
-    period: 'October/November 2026',
+    period: 'Oct/Nov 2026',
     description: 'Recognized for outstanding contributions and dedication to student success as a Math Tutor.',
     certificate: '/tutor-of-the-month-uta-2026.jpg',
   },
@@ -66,7 +65,7 @@ export const projects = [
   {
     name: 'PlySense',
     subtitle: 'Chess engine & personal improvement platform',
-    period: '10.2026 — 11.2026',
+    period: 'Oct 2026 – Nov 2026',
     description: 'Play against a custom Java chess engine, review decisions with local Stockfish, and turn mistakes into spaced-recall practice.',
     points: [
       'Implemented a custom Java chess engine using iterative deepening, negamax, alpha-beta pruning, quiescence search, and history-aware transposition tables; verified legal-move generation against canonical perft benchmarks.',
@@ -80,7 +79,7 @@ export const projects = [
   {
     name: 'CampusAI',
     subtitle: 'AI academic productivity platform',
-    period: '05.2026 — 06.2026',
+    period: 'May 2026 – Jun 2026',
     description: 'A document-grounded study workspace that turns course PDFs into searchable notes, questions, flashcards, and quizzes.',
     points: [
       'Engineered a retrieval-augmented generation (RAG) platform with asynchronous document ingestion, vector embeddings, hybrid semantic/keyword retrieval, reciprocal rank fusion, and Cross-Encoder reranking.',
@@ -95,7 +94,7 @@ export const projects = [
   {
     name: 'Hotel Management Platform',
     subtitle: 'Hotel operations & reservations',
-    period: '01.2026 — 05.2026',
+    period: 'Jan 2026 – May 2026',
     description: 'A full-stack operations application for reservations, guests, billing, and reporting, built around real hotel workflows.',
     points: [
       'Implemented interval-overlap detection, composite database indexes, and serializable PostgreSQL transactions to prevent conflicting reservations and ensure atomic booking operations; validated booking conflicts and transaction rollback through integration tests.',
@@ -107,7 +106,7 @@ export const projects = [
   {
     name: 'RideWise',
     subtitle: 'ML-powered ride decision app',
-    period: '10.2025',
+    period: 'Oct 2025',
     description: 'An Android app that uses route information and historical NYC trip data to compare estimated ride prices and smarter pickup options.',
     points: [
       'Developed provider-specific XGBoost regression pipelines using 1.5 million NYC trip records and temporal/geospatial feature engineering, achieving R² scores of 0.835 and 0.894 on approximately 299,000 chronologically held-out Uber and Lyft records.',
