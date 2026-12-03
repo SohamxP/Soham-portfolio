@@ -127,11 +127,11 @@ const searchItems = [
   { name: 'Overview', hint: 'Introduction and contact', url: '#overview' },
   { name: 'About', hint: 'Background and interests', url: '#about' },
   { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
-  { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '#experience' },
   { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
   { name: 'Projects', hint: 'Selected work', url: '#projects' },
   ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: `#${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` })),
+  { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
   { name: 'View Resume', hint: 'Open PDF', url: profile.resume, external: true },
   { name: 'Email Me', hint: profile.email, url: `mailto:${profile.email}`, external: true },
 ];
@@ -195,8 +195,6 @@ function App() {
 
       <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
 
-      <Section title="Stack" id="stack"><TechnologyStack/></Section>
-
       <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);
         const panelId = 'experience-' + job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -233,6 +231,8 @@ function App() {
           </div>
         </article>;
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
+
+      <Section title="Stack" id="stack"><TechnologyStack/></Section>
 
       <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>

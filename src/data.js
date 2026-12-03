@@ -25,7 +25,7 @@ export const experience = [
     location: 'Mumbai, India',
     period: 'Jun 2026 – Aug 2026',
     points: [
-      'Reduced e-commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
+      'Reduced E-Commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
       'Developed and optimized 10 REST API endpoints using Node.js, Express.js, and PostgreSQL, supporting search across 10+ product attributes, dynamic filtering, and server-side pagination while reducing redundant database queries by 50%.',
       'Strengthened backend reliability through transactional account linking, rollback handling, inventory-aware cart validation, and resource-level authorization; validated 25+ functional and regression test scenarios with developers and QA engineers.',
     ],
@@ -40,7 +40,7 @@ export const education = {
   degree: 'B.S. in Computer Science · Minor in Mathematics',
   period: 'Expected May 2028',
   location: 'Arlington, Texas',
-  details: ['GPA: 3.75 / 4.00', 'Fundamentals of AI Certification'],
+  details: ['GPA: 3.75 / 4.00', 'Leadership Honors Program', 'Fundamentals of AI Certification'],
   honorsTrack: 'Highest Honors Track',
   honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025'],
   recognition: {
@@ -149,7 +149,6 @@ export const stack = [
       { name: 'PostgreSQL', icon: 'postgresql/postgresql-original.svg' },
       { name: 'MySQL', icon: 'mysql/mysql-original.svg' },
       { name: 'Supabase', icon: 'supabase/supabase-original.svg' },
-      { name: 'Firebase', icon: 'firebase/firebase-original.svg' },
       { name: 'IndexedDB' },
     ],
   },
