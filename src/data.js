@@ -1,7 +1,7 @@
 export const profile = {
   name: 'Soham Panchal',
   headline: 'Software Engineer · Full-Stack & AI',
-  tagline: 'I like building things that hold up beyond the demo.',
+  tagline: 'I build, experiment, and learn along the way.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
   phone: '+1 (817) 970-3444',
