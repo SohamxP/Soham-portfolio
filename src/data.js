@@ -11,10 +11,9 @@ export const profile = {
 };
 
 export const about = [
-  'Computer Science student at the University of Texas at Arlington, interested in the engineering behind reliable products — the APIs, data models, and systems that make the interface work.',
-  'I build across the stack with Java, Python, TypeScript, React, Next.js, PostgreSQL, and cloud services. I enjoy taking a feature all the way from an idea to something people can actually use.',
-  'During my summer 2026 internship at E-Sutra Technologies, I optimized PostgreSQL queries and REST APIs, reduced product catalog query latency by 45%, and strengthened transactional backend workflows.',
-  'Lately, I have been building PlySense, a chess improvement platform with a custom Java engine, local Stockfish game review, and private, adaptive training based on mistakes from your own games.',
+  "I’m a Computer Science student at UT Arlington with a minor in Mathematics. I’m drawn to the parts of software that aren’t immediately visible: how data moves, why a system slows down, and what happens when something fails.",
+  "I like building things that give me a reason to learn something new. From writing a chess engine to developing an AI-powered study workspace, I’ve become especially interested in backend engineering, algorithms, and applied AI. What I enjoy most is taking an idea beyond a working demo — testing it, measuring its performance, and making it more reliable.",
+  "Working as a math tutor has also taught me the value of explaining complex ideas simply. I bring that same mindset to engineering: understand the problem, make thoughtful decisions, and keep improving.",
 ];
 
 export const experience = [
@@ -45,7 +44,7 @@ export const education = {
   honorsTrack: 'Highest Honors Track',
   honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025'],
   recognition: {
-    title: 'Tutor of the Month – Tutor Choice',
+    title: 'Tutor of the Month',
     issuer: 'UTA Learning Resource Center',
     period: 'Oct/Nov 2026',
     description: 'Recognized for outstanding contributions and dedication to student success as a Math Tutor.',

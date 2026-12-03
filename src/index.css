@@ -318,19 +318,26 @@ img {
   color: var(--muted)
 }
 
-.about-list,.detail-list {
+.detail-list {
   list-style: none;
   padding: 0;
   margin: 0
 }
 
-.about-list {
+.about-prose {
   display: flex;
   flex-direction: column;
-  gap: 11px
+  gap: 12px;
 }
 
-.about-list li,.detail-list li {
+.about-prose p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+
+.detail-list li {
   position: relative;
   padding-left: 17px;
   font-size: 13.5px;
@@ -338,7 +345,7 @@ img {
   color: var(--foreground)
 }
 
-.about-list li:before,.detail-list li:before {
+.detail-list li:before {
   content: '•';
   position: absolute;
   left: 2px;

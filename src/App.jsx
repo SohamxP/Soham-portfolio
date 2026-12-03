@@ -181,7 +181,7 @@ function App() {
 
       <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
 
-      <Section title="About" id="about"><ul className="about-list">{about.map(item => <li key={item}>{item}</li>)}</ul></Section>
+      <Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section>
 
       <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
 
