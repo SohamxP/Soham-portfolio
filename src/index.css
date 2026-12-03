@@ -1273,6 +1273,10 @@ img {
   transform: rotate(180deg)
 }
 
+.entry-toggle + .entry-expandable {
+  padding-top: 16px;
+}
+
 .entry-expandable[hidden] {
   display: none!important
 }
