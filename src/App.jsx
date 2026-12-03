@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { about, aiTools, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
+import ExternalLinkIcon from './ExternalLinkIcon';
 
 function Icon({ name, size = 16, ...props }) {
+  if (name === 'arrow') return <ExternalLinkIcon size={size} {...props}/>;
   const paths = {
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></>,
@@ -13,7 +15,6 @@ function Icon({ name, size = 16, ...props }) {
     phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 5.18 2 2 0 0 1 5.06 3h3a2 2 0 0 1 2 1.72l.5 3a2 2 0 0 1-.57 2.11L8.72 11.1a16 16 0 0 0 4.18 4.18l1.27-1.27a2 2 0 0 1 2.11-.57l3 .5A2 2 0 0 1 22 16.92Z"/>,
     map: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/></>,
     clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>,
-    arrow: <><path d="M5 19 19 5M9 5h10v10"/></>,
     chevron: <path d="m6 9 6 6 6-6"/>,
     close: <path d="M5 5 19 19M19 5 5 19"/>,
     file: <><path d="M7 2h7l5 5v15H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M9 12h6M9 16h6"/></>,
@@ -88,7 +89,7 @@ function InternshipStack({ items }) {
 function StackTile({ item }) {
   const [imageFailed, setImageFailed] = useState(false);
   return <div className="stack-tile" tabIndex={0} role="img" aria-label={item.name} data-label={item.name}>
-    {imageFailed ? <span className="stack-fallback" aria-hidden="true">{item.name === 'Codex' ? '✳' : item.name.slice(0, 2)}</span> : <img className={item.invert ? 'stack-invert' : ''} src={item.src || 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
+    {imageFailed || (!item.src && !item.icon) ? <span className="stack-fallback" aria-hidden="true">{item.name === 'Codex' ? '✳' : item.name.slice(0, 2)}</span> : <img className={item.invert ? 'stack-invert' : ''} src={item.src || 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
   </div>;
 }
 
@@ -206,7 +207,7 @@ function App() {
         </article>;
       })}</Section>
 
-      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list">{education.details.map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
+      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list">{education.details.map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
 
       <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{visibleProjects.map((project, i) => {
         const expanded = expandedProjects.has(project.name);
@@ -226,7 +227,7 @@ function App() {
         </article>;
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
 
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><a href={`mailto:${profile.email}`}>Email</a><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><a href={`mailto:${profile.email}`}>Email</a><ExternalLink href={profile.github}>GitHub <Icon name="arrow" size={12}/></ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn <Icon name="arrow" size={12}/></ExternalLink><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;

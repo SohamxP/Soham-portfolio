@@ -7,13 +7,13 @@ export const profile = {
   phone: '+1 (817) 970-3444',
   github: 'https://github.com/SohamxP',
   linkedin: 'https://linkedin.com/in/soham-panchal',
-  resume: '/resume.pdf',
+  resume: import.meta.env.VITE_RESUME_URL || '/resume.pdf',
 };
 
 export const about = [
   'Computer Science student at the University of Texas at Arlington, interested in the engineering behind reliable products — the APIs, data models, and systems that make the interface work.',
   'I build across the stack with Java, Python, TypeScript, React, Next.js, PostgreSQL, and cloud services. I enjoy taking a feature all the way from an idea to something people can actually use.',
-  'During my summer 2026 internship at E-Sutra Technologies, I investigated production failures across APIs, authentication, SQL, and backend services, and validated fixes across the application and database layers.',
+  'During my summer 2026 internship at E-Sutra Technologies, I optimized PostgreSQL queries and REST APIs, reduced product catalog query latency by 45%, and strengthened transactional backend workflows.',
   'Lately, I have been building PlySense, a chess improvement platform with a custom Java engine, local Stockfish game review, and private, adaptive training based on mistakes from your own games.',
 ];
 
@@ -28,9 +28,9 @@ export const experience = [
     period: '06.2026 — 08.2026',
     duration: '3 months',
     points: [
-      'Traced production defects through REST APIs, authentication, SQL queries, and relational data to fix failures at their source.',
-      'Improved request validation, error handling, and data-integrity checks to reduce inconsistent responses and invalid states.',
-      'Worked with developers and QA on end-to-end regression testing and release validation.',
+      'Reduced e-commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
+      'Developed and optimized 10 REST API endpoints using Node.js, Express.js, and PostgreSQL, supporting search across 10+ product attributes, dynamic filtering, and server-side pagination while reducing redundant database queries by 50%.',
+      'Strengthened backend reliability through transactional account linking, rollback handling, inventory-aware cart validation, and resource-level authorization; validated 25+ functional and regression test scenarios with developers and QA engineers.',
     ],
     tags: ['REST APIs', 'SQL', 'Backend', 'Authentication', 'Testing'],
   },
@@ -43,7 +43,8 @@ export const education = {
   degree: 'B.S. in Computer Science · Minor in Mathematics',
   period: 'Expected 05.2028',
   location: 'Arlington, Texas',
-  details: ['GPA: 3.75 / 4.00 · Highest Honors'],
+  details: ['GPA: 3.75 / 4.00 · Highest Honors', 'Fundamentals of AI Certification'],
+  honors: ['Honor Roll', 'Freshman Distinction Roll', 'Dean’s List'],
   recognition: {
     title: 'Tutor of the Month – Tutor Choice',
     issuer: 'UTA Learning Resource Center',
@@ -53,7 +54,6 @@ export const education = {
   },
   coursework: [
     'Data Structures & Algorithms',
-    'Object-Oriented Programming',
     'Operating Systems',
     'Database Systems',
     'Computer Network Organization',
@@ -69,14 +69,13 @@ export const projects = [
     period: '10.2026 — 11.2026',
     description: 'Play against a custom Java chess engine, review decisions with local Stockfish, and turn mistakes into spaced-recall practice.',
     points: [
-      'Implemented iterative deepening, negamax, alpha-beta pruning, quiescence search, and transposition tables; validated legal move generation against canonical perft positions.',
-      'Reduced median depth-2 search latency by 24–29% across three CI benchmarks (seven runs each) while preserving moves and scores.',
-      'Built React/Spring Boot gameplay, PGN import, local Stockfish review, mistake-pattern detection, and adaptive practice.',
-      'Moved game storage to IndexedDB (2,000-game capacity) with JSON backup/restore; tested with JUnit, Vitest, Playwright, and Docker CI.',
+      'Implemented a custom Java chess engine using iterative deepening, negamax, alpha-beta pruning, quiescence search, and history-aware transposition tables; verified legal-move generation against canonical perft benchmarks.',
+      'Reduced median search latency by 24–29% by eliminating redundant legal-move generation across three depth-2 benchmarks (seven runs each), preserving identical moves, evaluation scores, and search statistics.',
+      'Architected browser-local game analysis using Stockfish WebAssembly, Web Workers, and versioned IndexedDB caching, supporting resumable analysis, explainable mistake detection, and adaptive training without server-side analysis.',
     ],
     tags: ['Java', 'Spring Boot', 'React', 'TypeScript', 'Stockfish', 'Docker'],
     github: 'https://github.com/SohamxP/chess-engine',
-    demo: 'https://openfile-chess.onrender.com/',
+    demo: 'https://plysense.sohampanchal.dev/',
   },
   {
     name: 'CampusAI',
@@ -84,14 +83,14 @@ export const projects = [
     period: '05.2026 — 06.2026',
     description: 'A document-grounded study workspace that turns course PDFs into searchable notes, questions, flashcards, and quizzes.',
     points: [
-      'Built a RAG retrieval pipeline with page-aware PDF chunking, pgvector, hybrid keyword/semantic search, and Cross-Encoder reranking.',
-      'Measured retrieval on 42 labeled questions: 85.71% Recall@1, 97.62% Recall@5, and 0.900 MRR.',
-      'Built asynchronous PDF ingestion, course-scoped document management, flashcard and quiz generation, mastery tracking, and authenticated ownership controls.',
-      'Added automated API, retrieval, PDF-processing, authentication, and generation tests with GitHub Actions CI.',
+      'Engineered a retrieval-augmented generation (RAG) platform with asynchronous document ingestion, vector embeddings, hybrid semantic/keyword retrieval, reciprocal rank fusion, and Cross-Encoder reranking.',
+      'Reduced median retrieval latency by 43% (99.2 ms to 56.4 ms) by halving Cross-Encoder reranking candidates, preserving 100% Recall@5 across 24 labeled benchmark queries.',
+      'Implemented cancellable LLM response streaming via Server-Sent Events (SSE), bounded concurrency, rate limiting, persistent multi-turn conversations, and dependency failure handling.',
+      'Reduced dashboard API requests from 11 to 1 for five courses through SQL aggregation; implemented connection pooling and caching, and validated application reliability through 116 automated CI tests.',
     ],
     tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'RAG'],
     github: 'https://github.com/SohamxP/campus-ai',
-    demo: 'https://campus-ai-peach.vercel.app',
+    demo: 'https://campusai.sohampanchal.dev',
   },
   {
     name: 'Hotel Management Platform',
@@ -99,12 +98,10 @@ export const projects = [
     period: '01.2026 — 05.2026',
     description: 'A full-stack operations application for reservations, guests, billing, and reporting, built around real hotel workflows.',
     points: [
-      'Implemented manager and front-desk permissions, JWT authentication, and mobile reservation workflows.',
-      'Prevented overlapping bookings using PostgreSQL/Prisma constraints and transactional reservation creation.',
-      'Built database-backed reservation workflows with repository/service architecture and integration tests for authentication, booking conflicts, cancellation, and transaction rollback.',
-      'Integrated Stripe Checkout with signature-verified webhooks and deployed the Dockerized API to Render with Supabase PostgreSQL.',
+      'Implemented interval-overlap detection, composite database indexes, and serializable PostgreSQL transactions to prevent conflicting reservations and ensure atomic booking operations; validated booking conflicts and transaction rollback through integration tests.',
+      'Developed a full-stack hotel operations platform with JWT authentication, role-based access control, repository/service architecture, and signature-verified Stripe webhooks; deployed the Dockerized REST API with GitHub Actions CI.',
     ],
-    tags: ['React Native', 'Express', 'TypeScript', 'PostgreSQL', 'Prisma', 'Stripe'],
+    tags: ['React Native', 'Express', 'TypeScript', 'PostgreSQL', 'Prisma', 'Docker', 'Stripe'],
     github: 'https://github.com/SohamxP/hotel-management-app',
   },
   {
@@ -113,11 +110,10 @@ export const projects = [
     period: '10.2025',
     description: 'An Android app that uses route information and historical NYC trip data to compare estimated ride prices and smarter pickup options.',
     points: [
-      'Trained XGBoost fare-estimation models on about 1.5 million NYC high-volume for-hire trip records.',
-      'Built Wait & Save and Walk Nearby recommendations using traffic-aware driving and walking routes.',
-      'Integrated Google Routes, geospatial taxi-zone processing, Firebase, and FastAPI.',
+      'Developed provider-specific XGBoost regression pipelines using 1.5 million NYC trip records and temporal/geospatial feature engineering, achieving R² scores of 0.835 and 0.894 on approximately 299,000 chronologically held-out Uber and Lyft records.',
+      'Engineered route-aware recommendation algorithms combining geospatial taxi-zone resolution, Google Routes traffic data, and ML inference to evaluate alternative pickup locations and departure times; deployed the containerized FastAPI backend on Google Cloud Run.',
     ],
-    tags: ['Java', 'Android', 'Python', 'XGBoost', 'FastAPI', 'Google Maps'],
+    tags: ['Java', 'Android', 'Python', 'XGBoost', 'FastAPI', 'Google Maps', 'Google Cloud Run'],
     github: 'https://github.com/SohamxP/RideWise',
   },
 ];
@@ -140,7 +136,18 @@ export const stack = [
   { name: 'Docker', icon: 'docker/docker-original.svg' },
   { name: 'Git', icon: 'git/git-original.svg' },
   { name: 'GitHub', icon: 'github/github-original.svg', invert: true },
-  { name: 'Google Cloud', icon: 'googlecloud/googlecloud-original.svg' },
+  { name: 'Google Cloud Run', icon: 'googlecloud/googlecloud-original.svg' },
+  { name: 'SQL', icon: 'azuresqldatabase/azuresqldatabase-original.svg' },
+  { name: 'Pytest', icon: 'pytest/pytest-original.svg' },
+  { name: 'JUnit', icon: 'junit/junit-original.svg' },
+  { name: 'Vitest', icon: 'vitest/vitest-original.svg' },
+  { name: 'GitHub Actions', icon: 'githubactions/githubactions-original.svg' },
+  { name: 'Render', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/render.svg', invert: true },
+  { name: 'IndexedDB' },
+  { name: 'XGBoost' },
+  { name: 'RAG' },
+  { name: 'Semantic Search' },
+  { name: 'Cross-Encoder Reranking' },
 ];
 // Tool icons are visual identifiers, not a claim of endorsement or partnership.
 export const aiTools = [
