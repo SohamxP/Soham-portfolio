@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Soham Panchal',
-  headline: 'Software Engineer · Full-Stack & AI',
+  headline: 'Software Engineer · Systems, Algorithms & AI',
   tagline: 'I build, experiment, and learn along the way.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
@@ -11,9 +11,9 @@ export const profile = {
 };
 
 export const about = [
-  "I’m a Computer Science student at UT Arlington with a minor in Mathematics. I’m drawn to the parts of software that aren’t immediately visible: how data moves, why a system slows down, and what happens when something fails.",
-  "I like building things that give me a reason to learn something new. From writing a chess engine to developing an AI-powered study workspace, I’ve become especially interested in backend engineering, algorithms, and applied AI. What I enjoy most is taking an idea beyond a working demo — testing it, measuring its performance, and making it more reliable.",
-  "Working as a math tutor has also taught me the value of explaining complex ideas simply. I bring that same mindset to engineering: understand the problem, make thoughtful decisions, and keep improving.",
+  "I’m a Computer Science student at UT Arlington with a minor in Mathematics. Java and Python are my strongest languages, and I enjoy building across the stack, especially when a project involves algorithms, backend systems, or applied AI.",
+  "I’m drawn to the parts of software that aren’t immediately visible: how data moves, why a system slows down, and what happens when something fails. Building a chess engine, an AI study workspace, and a ride prediction app has given me a chance to explore those questions in different ways. I like taking ideas beyond a working demo by testing them, measuring performance, and making them more reliable.",
+  "I’m curious about how intelligent systems work and how the infrastructure behind them can be improved. As a math tutor, I’ve also learned the value of breaking down complex ideas simply — something I try to bring to both engineering and collaboration.",
 ];
 
 export const experience = [
@@ -64,6 +64,8 @@ export const education = {
 export const projects = [
   {
     name: 'PlySense',
+    highlights: [{"value":"24–29%","label":"Lower median search latency in three depth-2 benchmarks"},{"value":"Custom Java engine","label":"Legal-move correctness checked against perft reference counts"}],
+    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/architecture/README.md"},{"label":"Benchmarks & trade-offs","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/release/v1.0.md"}],
     subtitle: 'Chess engine & personal improvement platform',
     period: 'Oct 2026 – Nov 2026',
     description: 'Play against a custom Java chess engine, review decisions with local Stockfish, and turn mistakes into spaced-recall practice.',
@@ -78,6 +80,8 @@ export const projects = [
   },
   {
     name: 'CampusAI',
+    highlights: [{"value":"43%","label":"Lower median retrieval latency in a controlled benchmark"},{"value":"100% Recall@5","label":"Across 24 labeled benchmark queries"}],
+    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/campus-ai#architecture"},{"label":"Evaluation & reliability","url":"https://github.com/SohamxP/campus-ai/blob/main/docs/release-verification.md"}],
     subtitle: 'AI academic productivity platform',
     period: 'May 2026 – Jun 2026',
     description: 'A document-grounded study workspace that turns course PDFs into searchable notes, questions, flashcards, and quizzes.',
@@ -85,7 +89,7 @@ export const projects = [
       'Engineered a retrieval-augmented generation (RAG) platform with asynchronous document ingestion, vector embeddings, hybrid semantic/keyword retrieval, reciprocal rank fusion, and Cross-Encoder reranking.',
       'Reduced median retrieval latency by 43% (99.2 ms to 56.4 ms) by halving Cross-Encoder reranking candidates, preserving 100% Recall@5 across 24 labeled benchmark queries.',
       'Implemented cancellable LLM response streaming via Server-Sent Events (SSE), bounded concurrency, rate limiting, persistent multi-turn conversations, and dependency failure handling.',
-      'Reduced dashboard API requests from 11 to 1 for five courses through SQL aggregation; implemented connection pooling and caching, and validated application reliability through 116 automated CI tests.',
+      'Reduced dashboard API requests from 11 to 1 for five courses through SQL aggregation; implemented connection pooling and caching, and validated backend reliability in a reference CI run with 86 backend tests and isolated database checks.',
     ],
     tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'RAG'],
     github: 'https://github.com/SohamxP/campus-ai',
@@ -93,6 +97,9 @@ export const projects = [
   },
   {
     name: 'Hotel Management Platform',
+    highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
+    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/hotel-management-app#production-architecture"},{"label":"Engineering decisions","url":"https://github.com/SohamxP/hotel-management-app#engineering-evolution"}],
+    walkthrough: {"label":"Workflow walkthrough","url":"https://github.com/SohamxP/hotel-management-app#core-features"},
     subtitle: 'Hotel operations & reservations',
     period: 'Jan 2026 – May 2026',
     description: 'A full-stack operations application for reservations, guests, billing, and reporting, built around real hotel workflows.',
@@ -105,6 +112,9 @@ export const projects = [
   },
   {
     name: 'RideWise',
+    highlights: [{"value":"1.5M","label":"Historical NYC trip records for ML training and validation"},{"value":"0.835 / 0.894 R²","label":"Uber / Lyft held-out validation scores"}],
+    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/RideWise#architecture"},{"label":"Model validation","url":"https://github.com/SohamxP/RideWise#model-validation-results"}],
+    walkthrough: {"label":"App walkthrough","url":"https://github.com/SohamxP/RideWise#app-screenshots"},
     subtitle: 'ML-powered ride decision app',
     period: 'Oct 2025',
     description: 'An Android app that uses route information and historical NYC trip data to compare estimated ride prices and smarter pickup options.',
@@ -119,10 +129,15 @@ export const projects = [
 
 export const stack = [
   {
-    name: 'Languages',
+    name: 'Primary languages',
     items: [
       { name: 'Java', icon: 'java/java-original.svg' },
       { name: 'Python', icon: 'python/python-original.svg' },
+    ],
+  },
+  {
+    name: 'Additional languages',
+    items: [
       { name: 'TypeScript', icon: 'typescript/typescript-original.svg' },
       { name: 'JavaScript', icon: 'javascript/javascript-original.svg' },
       { name: 'SQL', icon: 'azuresqldatabase/azuresqldatabase-original.svg' },
@@ -171,10 +186,4 @@ export const stack = [
       { name: 'Semantic Search' },
     ],
   },
-];
-// Tool icons are visual identifiers, not a claim of endorsement or partnership.
-export const aiTools = [
-  { name: 'Codex', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/openai.svg', invert: true },
-  { name: 'Claude', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/claude.svg', invert: true },
-  { name: 'Gemini', src: 'https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/googlegemini.svg', invert: true },
 ];

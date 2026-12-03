@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { about, aiTools, education, experience, profile, projects, stack } from './data';
+import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
 
@@ -96,7 +96,7 @@ function StackBadge({ item }) {
 }
 
 function TechnologyStack() {
-  const groups = [...stack, { name: 'AI tools', items: aiTools }];
+  const groups = stack;
   return <div className="stack-table">{groups.map((group, index) => <div className="stack-row" key={group.name}>
     <h3 className="stack-category"><span className="stack-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{group.name}</h3>
     <ul className="stack-badges" aria-label={group.name}>{group.items.map(item => <StackBadge item={item} key={item.name}/>)}</ul>
@@ -126,12 +126,12 @@ function Toolbar({ theme, setTheme, openSearch }) {
 const searchItems = [
   { name: 'Overview', hint: 'Introduction and contact', url: '#overview' },
   { name: 'About', hint: 'Background and interests', url: '#about' },
-  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '#experience' },
-  { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
   { name: 'Projects', hint: 'Selected work', url: '#projects' },
   ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: `#${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` })),
+  { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
   { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
+  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
   { name: 'View Resume', hint: 'Open PDF', url: profile.resume, external: true },
   { name: 'Email Me', hint: profile.email, url: `mailto:${profile.email}`, external: true },
 ];
@@ -170,7 +170,6 @@ function App() {
   }
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ } }, [theme]);
   useEffect(() => { const handler = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); setSearchOpen(s => !s);} if (e.key === 'Escape') setSearchOpen(false); }; window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler); }, []);
-  const localTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(new Date());
   async function copyEmail() { try { await navigator.clipboard.writeText(profile.email); setCopied(true); window.setTimeout(() => setCopied(false), 1600); } catch { window.location.href = `mailto:${profile.email}`; } }
   const visibleProjects = showAllProjects ? projects : projects.slice(0, 2);
 
@@ -185,15 +184,13 @@ function App() {
       <Section title="Overview">
         <div className="overview-card">
           <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
-          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="clock" size={15}/><span>{localTime}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="phone" size={15}/><a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>{profile.phone}</a></div></div>
+          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="phone" size={15}/><a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>{profile.phone}</a></div></div>
         </div>
       </Section>
 
       <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
 
       <Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section>
-
-      <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
 
       <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);
@@ -212,8 +209,6 @@ function App() {
         </article>;
       })}</Section>
 
-      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
-
       <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{visibleProjects.map((project, i) => {
         const expanded = expandedProjects.has(project.name);
         const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -223,16 +218,27 @@ function App() {
               <span><span className="project-title-row"><span className="project-heading">{project.name}</span></span><span className="project-subtitle">{project.subtitle}</span></span>
               <span className="project-header-right"><span className="project-index">0{i+1} / 0{projects.length}</span><Icon className={`expand-chevron ${expanded ? 'is-expanded' : ''}`} name="chevron" size={17}/></span>
             </button>
-            {project.demo ? <ExternalLink href={project.demo} className="project-demo-link"><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink> : <span className="project-demo-unavailable" title="No public live demo is available" aria-label="Live Demo unavailable"><Icon name="demo" size={14}/> Live Demo</span>}
           </div>
+          <p className="project-description project-summary">{project.description}</p>
+          <dl className="project-highlights" aria-label="Engineering highlights">{project.highlights.map(highlight => <div className="project-highlight" key={highlight.value}><dt>{highlight.value}</dt><dd>{highlight.label}</dd></div>)}</dl>
+          <div className="project-links project-visible-links">
+            {project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> GitHub <Icon name="arrow" size={12}/></ExternalLink>}
+            {project.demo && <ExternalLink href={project.demo}><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink>}
+            {project.walkthrough && <ExternalLink href={project.walkthrough.url}><Icon name="demo" size={14}/> {project.walkthrough.label} <Icon name="arrow" size={12}/></ExternalLink>}
+          </div>
+          <div className="project-technical-links"><span>Technical deep dive</span><div className="project-links">{project.technicalLinks.map(link => <ExternalLink key={link.url} href={link.url}>{link.label} <Icon name="arrow" size={12}/></ExternalLink>)}</div></div>
           <div className="entry-expandable" id={slug + '-details'} hidden={!expanded}>
-            <div className="facts project-facts"><div><span>Period</span><strong>{project.period}</strong></div><div><span>Links</span><div className="project-links">{project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> GitHub <Icon name="arrow" size={12}/></ExternalLink>}{!project.github && !project.demo && <strong className="muted-strong">Code not public</strong>}</div></div></div>
-            <p className="project-description">{project.description}</p><ul className="detail-list">{project.points.map(point => <li key={point}>{point}</li>)}</ul><Tags items={project.tags}/>
+            <p className="project-period">{project.period}</p>
+            <ul className="detail-list">{project.points.map(point => <li key={point}>{point}</li>)}</ul><Tags items={project.tags}/>
           </div>
         </article>;
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
 
+      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
+
       <Section title="Stack" id="stack"><TechnologyStack/></Section>
+
+      <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
 
       <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
