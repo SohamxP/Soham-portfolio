@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { about, aiTools, education, experience, profile, projects, stack } from './data';
+import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
+import ExternalLinkIcon from './ExternalLinkIcon';
 
 function Icon({ name, size = 16, ...props }) {
+  if (name === 'arrow') return <ExternalLinkIcon size={size} {...props}/>;
   const paths = {
     search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
     sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></>,
@@ -10,9 +12,9 @@ function Icon({ name, size = 16, ...props }) {
     github: <><path d="M9 19c-4 1.3-4-2-5.5-2.5M15 22v-3.3a2.9 2.9 0 0 0-.8-2.3c2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.4 7a4.3 4.3 0 0 0-.1-3.5s-1 0-3.5 1.8a12 12 0 0 0-6.6 0C5.7 3.5 4.7 3.5 4.7 3.5A4.3 4.3 0 0 0 4.6 7a4.7 4.7 0 0 0-1.3 3.4c0 4.7 2.8 5.7 5.5 6A2.9 2.9 0 0 0 8 18.7V22"/></>,
     linkedin: <><rect x="3" y="8" width="4" height="13" rx=".5"/><path d="M5 3v.1M11 21V8h4v2a4 4 0 0 1 7 2.6V21h-4v-8a2 2 0 0 0-4 0v8Z"/></>,
     mail: <><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></>,
+    phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.08 5.18 2 2 0 0 1 5.06 3h3a2 2 0 0 1 2 1.72l.5 3a2 2 0 0 1-.57 2.11L8.72 11.1a16 16 0 0 0 4.18 4.18l1.27-1.27a2 2 0 0 1 2.11-.57l3 .5A2 2 0 0 1 22 16.92Z"/>,
     map: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/></>,
     clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>,
-    arrow: <><path d="M5 19 19 5M9 5h10v10"/></>,
     chevron: <path d="m6 9 6 6 6-6"/>,
     close: <path d="M5 5 19 19M19 5 5 19"/>,
     file: <><path d="M7 2h7l5 5v15H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M9 12h6M9 16h6"/></>,
@@ -56,7 +58,7 @@ function EducationRecognition({ recognition }) {
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="certificate-dialog-inner">
         <div className="certificate-dialog-header">
-          <h3 id="certificate-title">{recognition.title}</h3>
+          <h3 id="certificate-title">{recognition.certificateTitle || recognition.title}</h3>
           <button type="button" className="certificate-close" aria-label="Close certificate" onClick={() => dialogRef.current?.close()}>
             <Icon name="close" size={20}/>
           </button>
@@ -84,11 +86,21 @@ function InternshipStack({ items }) {
   return <div className="internship-stack" aria-label="Internship work areas">{items.map(item => <span className="internship-chip" key={item}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{internshipIcons[item]}</svg>{item}</span>)}</div>;
 }
 
-function StackTile({ item }) {
+function StackBadge({ item }) {
   const [imageFailed, setImageFailed] = useState(false);
-  return <div className="stack-tile" tabIndex={0} role="img" aria-label={item.name} data-label={item.name}>
-    {imageFailed ? <span className="stack-fallback" aria-hidden="true">{item.name === 'Codex' ? '✳' : item.name.slice(0, 2)}</span> : <img className={item.invert ? 'stack-invert' : ''} src={item.src || 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
-  </div>;
+  const src = item.src || (item.icon && 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/' + item.icon);
+  return <li className="stack-badge">
+    {src && !imageFailed && <img className={item.invert ? 'stack-invert' : ''} src={src} alt="" loading="lazy" onError={() => setImageFailed(true)}/>}
+    <span>{item.name}</span>
+  </li>;
+}
+
+function TechnologyStack() {
+  const groups = stack;
+  return <div className="stack-table">{groups.map((group, index) => <div className="stack-row" key={group.name}>
+    <h3 className="stack-category"><span className="stack-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{group.name}</h3>
+    <ul className="stack-badges" aria-label={group.name}>{group.items.map(item => <StackBadge item={item} key={item.name}/>)}</ul>
+  </div>)}</div>;
 }
 
 function OrganizationLogo({ name, initials, src, school = false }) {
@@ -104,8 +116,6 @@ function Toolbar({ theme, setTheme, openSearch }) {
       <Icon name="search" size={16}/><span>Search...</span><kbd>⌘ K</kbd>
     </button>
     <div className="toolbar-right">
-      <ExternalLink href={profile.github} className="toolbar-icon" ><Icon name="github" size={17}/><span className="sr-only">GitHub</span></ExternalLink>
-      <span className="toolbar-separator"/>
       <button type="button" className="toolbar-icon" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title="Toggle color theme">
         <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17}/>
       </button>
@@ -116,12 +126,12 @@ function Toolbar({ theme, setTheme, openSearch }) {
 const searchItems = [
   { name: 'Overview', hint: 'Introduction and contact', url: '#overview' },
   { name: 'About', hint: 'Background and interests', url: '#about' },
-  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
-  { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '#experience' },
-  { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
   { name: 'Projects', hint: 'Selected work', url: '#projects' },
   ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: `#${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` })),
+  { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
+  { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
+  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
   { name: 'View Resume', hint: 'Open PDF', url: profile.resume, external: true },
   { name: 'Email Me', hint: profile.email, url: `mailto:${profile.email}`, external: true },
 ];
@@ -150,6 +160,7 @@ function CommandPalette({ onClose }) {
 function App() {
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('portfolio-theme') || 'light'; } catch { return 'light'; } });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [showAllProjects, setShowAllProjects] = useState(true);
   const [expandedProjects, setExpandedProjects] = useState(() => new Set([projects[0]?.name]));
   const [expandedExperience, setExpandedExperience] = useState(() => new Set([experience[0]?.company]));
@@ -157,10 +168,8 @@ function App() {
     const change = previous => { const next = new Set(previous); if (next.has(name)) next.delete(name); else next.add(name); return next; };
     if (kind === 'project') setExpandedProjects(change); else setExpandedExperience(change);
   }
-  const [copied, setCopied] = useState(false);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ } }, [theme]);
   useEffect(() => { const handler = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); setSearchOpen(s => !s);} if (e.key === 'Escape') setSearchOpen(false); }; window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler); }, []);
-  const localTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }).format(new Date());
   async function copyEmail() { try { await navigator.clipboard.writeText(profile.email); setCopied(true); window.setTimeout(() => setCopied(false), 1600); } catch { window.location.href = `mailto:${profile.email}`; } }
   const visibleProjects = showAllProjects ? projects : projects.slice(0, 2);
 
@@ -175,17 +184,13 @@ function App() {
       <Section title="Overview">
         <div className="overview-card">
           <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
-          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="clock" size={15}/><span>{localTime}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail}>{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="file" size={15}/><ExternalLink href={profile.resume}>View resume <Icon name="arrow" size={13}/></ExternalLink></div></div>
+          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="phone" size={15}/><a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>{profile.phone}</a></div></div>
         </div>
       </Section>
 
       <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
 
-      <Section title="About" id="about"><ul className="about-list">{about.map(item => <li key={item}>{item}</li>)}</ul></Section>
-
-      <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
-
-      <Section title="Stack" id="stack"><div className="stack-grid">{stack.map(item => <StackTile item={item} key={item.name}/>)}</div><h3 className="stack-subheading">AI Tools</h3><div className="stack-grid stack-tools-grid">{aiTools.map(item => <StackTile item={item} key={item.name}/>)}</div></Section>
+      <Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section>
 
       <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);
@@ -198,14 +203,11 @@ function App() {
             <Icon className={'expand-chevron ' + (expanded ? 'is-expanded' : '')} name="chevron" size={17}/>
           </button>
           <div id={panelId} hidden={!expanded} className="entry-expandable">
-            <div className="facts"><div><span>Employment Type</span><strong>{job.type}</strong></div><div><span>Employment Period</span><strong>{job.period}</strong></div><div><span>Duration</span><strong>{job.duration}</strong></div></div>
             <ul className="detail-list">{job.points.map(point => <li key={point}>{point}</li>)}</ul>
             <InternshipStack items={job.tags}/>
           </div>
         </article>;
       })}</Section>
-
-      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list">{education.details.map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
 
       <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{visibleProjects.map((project, i) => {
         const expanded = expandedProjects.has(project.name);
@@ -216,16 +218,29 @@ function App() {
               <span><span className="project-title-row"><span className="project-heading">{project.name}</span></span><span className="project-subtitle">{project.subtitle}</span></span>
               <span className="project-header-right"><span className="project-index">0{i+1} / 0{projects.length}</span><Icon className={`expand-chevron ${expanded ? 'is-expanded' : ''}`} name="chevron" size={17}/></span>
             </button>
-            {project.demo ? <ExternalLink href={project.demo} className="project-demo-link"><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink> : <span className="project-demo-unavailable" title="No public live demo is available" aria-label="Live Demo unavailable"><Icon name="demo" size={14}/> Live Demo</span>}
           </div>
+          <p className="project-description project-summary">{project.description}</p>
+          <dl className="project-highlights" aria-label="Engineering highlights">{project.highlights.map(highlight => <div className="project-highlight" key={highlight.value}><dt>{highlight.value}</dt><dd>{highlight.label}</dd></div>)}</dl>
+          <div className="project-links project-visible-links">
+            {project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> GitHub <Icon name="arrow" size={12}/></ExternalLink>}
+            {project.demo && <ExternalLink href={project.demo}><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink>}
+            {project.walkthrough && <ExternalLink href={project.walkthrough.url}><Icon name="demo" size={14}/> {project.walkthrough.label} <Icon name="arrow" size={12}/></ExternalLink>}
+          </div>
+          <div className="project-technical-links"><span>Technical deep dive</span><div className="project-links">{project.technicalLinks.map(link => <ExternalLink key={link.url} href={link.url}>{link.label} <Icon name="arrow" size={12}/></ExternalLink>)}</div></div>
           <div className="entry-expandable" id={slug + '-details'} hidden={!expanded}>
-            <div className="facts project-facts"><div><span>Period</span><strong>{project.period}</strong></div><div><span>Links</span><div className="project-links">{project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> GitHub <Icon name="arrow" size={12}/></ExternalLink>}{!project.github && !project.demo && <strong className="muted-strong">Code not public</strong>}</div></div></div>
-            <p className="project-description">{project.description}</p><ul className="detail-list">{project.points.map(point => <li key={point}>{point}</li>)}</ul><Tags items={project.tags}/>
+            <p className="project-period">{project.period}</p>
+            <ul className="detail-list">{project.points.map(point => <li key={point}>{point}</li>)}</ul><Tags items={project.tags}/>
           </div>
         </article>;
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
 
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><a href={`mailto:${profile.email}`}>Email</a><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
+
+      <Section title="Stack" id="stack"><TechnologyStack/></Section>
+
+      <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
+
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;

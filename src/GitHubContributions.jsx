@@ -89,6 +89,6 @@ export default function GitHubContributions() {
       <div className="contribution-legend" aria-hidden="true">Less {[0, 1, 2, 3, 4].map(level => <span key={level} className={`contribution-day contribution-level-${level}`}/>)} More</div>
     </>}
     {useFallback && (fallbackFailed ? <p className="contribution-message">Contribution data is temporarily unavailable. <a href={GITHUB_URL} target="_blank" rel="noreferrer">View activity directly on GitHub</a>.</p> : <a className="contribution-fallback" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="View contributions on GitHub"><img src={`https://ghchart.rshah.org/777777/${USERNAME}`} alt="GitHub contribution calendar" onError={() => setFallbackFailed(true)}/></a>)}
-    <p className="contribution-source">Activity on <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">github.com/{USERNAME} ↗</a></p>
+    <p className="contribution-source">Activity on github.com/{USERNAME}</p>
   </div>;
 }
