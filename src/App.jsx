@@ -3,7 +3,7 @@ import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
 import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, ProjectMedia, ProjectCaseStudy, ArticlePage } from './PersonalPages';
-import { projectPath, articlePath, articles } from './personalContent';
+import { projectPath, articlePath, publishedArticles as articles } from './personalContent';
 import './personal.css';
 
 function Icon({ name, size = 16, ...props }) {
@@ -129,7 +129,7 @@ function Toolbar({ theme, setTheme, openSearch }) {
 const searchItems = [
   { name: 'Home', hint: 'Introduction and featured work', url: '/' },
   { name: 'Work', hint: 'Experience and projects', url: '/work' },
-  { name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' },
+  ...(articles.length ? [{ name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' }] : []),
   { name: 'Now', hint: 'Music, chess and current interests', url: '/now' },
   { name: 'About', hint: 'Background and education', url: '/about' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
@@ -195,7 +195,7 @@ function App() {
 </header>
         <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
         <Section title="Selected work"><FeaturedWork projects={projects}/><a className="personal-more" href="/work">All work <Icon name="arrow" size={13}/></a></Section>
-        <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>
+        {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
         <Section title="Lately"><NowPreview/><a className="personal-more" href="/now">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
       </> : path === '/work' ? <>
         <PageHeading title="Work" description="Things I've built, problems I've worked on, and what I've learned along the way."/>
@@ -241,7 +241,7 @@ function App() {
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
         <Section title="Stack" id="stack"><TechnologyStack/></Section>
         <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
-      </> : path === '/writing' ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
+      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
       : path === '/now' ? <><PageHeading title="Now" description="A snapshot of what I'm interested in these days."/><NowPage/></>
       : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
         <div className="overview-card">
