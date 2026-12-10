@@ -1,3 +1,6 @@
+export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const projectPath = p => '/work/' + slug(p.name);
+export const articlePath = a => '/writing/' + a.slug;
 // Edit this file to update personal interests and add approved writing.
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {

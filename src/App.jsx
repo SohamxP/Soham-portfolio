@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
-import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, ProjectMedia, ProjectCaseStudy, ArticlePage, projectPath, articlePath, articles } from './PersonalPages';
+import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, ProjectMedia, ProjectCaseStudy, ArticlePage } from './PersonalPages';
+import { projectPath, articlePath, articles } from './personalContent';
 import './personal.css';
 
 function Icon({ name, size = 16, ...props }) {

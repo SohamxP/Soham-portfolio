@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import { personal, articles, caseDetails, screenshots } from './personalContent';
-export { articles };
+import { personal, articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
 const nav = [['Home','/'],['Work','/work'],['Writing','/writing'],['Now','/now'],['About','/about']];
-const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-export const projectPath = p => '/work/' + slug(p.name);
-export const articlePath = a => '/writing/' + a.slug;
 function Out({href, children}) { return <a href={href} target="_blank" rel="noopener noreferrer">{children} ↗</a>; }
 export function SiteNavigation({path}) {
   return <nav className="personal-nav" aria-label="Main navigation">{nav.map(([name,href]) => {
