@@ -1,0 +1,43 @@
+/* Personal site additions — reuse the existing palette, spacing and type. */
+.toolbar { margin-bottom: 24px; }
+.personal-nav { display: flex; flex-wrap: wrap; gap: 12px 23px; border-bottom: 1px solid var(--border); padding: 0 0 13px; margin: 0 0 40px; }
+.personal-nav a { color: var(--muted); font-size: 13px; position: relative; padding: 5px 0; }
+.personal-nav a:hover, .personal-nav a[aria-current="page"] { color: var(--foreground); }
+.personal-nav a[aria-current="page"] { font-weight: 600; }
+.personal-nav a[aria-current="page"]::after { content: ''; position: absolute; bottom: -14px; height: 2px; background: var(--foreground); left: 0; right: 0; }
+.personal-intro .intro-copy { min-width: 0; }
+.personal-intro-detail { font-size: 13px; line-height: 1.75; max-width: 510px; color: var(--muted); margin: 12px 0 0; }
+.personal-heading { margin-bottom: 30px; }
+.personal-heading h1 { margin: 0 0 9px; font-size: clamp(25px, 5vw, 36px); line-height: 1.2; letter-spacing: -.9px; font-weight: 650; }
+.personal-heading p { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0; }
+.personal-list { border: 1px solid var(--border); border-radius: 9px; }
+.personal-list-item { padding: 15px 17px; }
+.personal-list-item + .personal-list-item { border-top: 1px solid var(--border); }
+.personal-list-item h3, .personal-hobby h3 { margin: 0 0 5px; font-size: 15px; font-weight: 600; }
+.personal-list-item h3 a:hover, .personal-more:hover, .personal-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.personal-list-item p, .personal-hobby p, .personal-now > section > p { font-size: 13px; line-height: 1.7; margin: 4px 0; }
+.personal-meta, .personal-list-item .personal-meta, .personal-hobby .personal-meta { font-size: 11px; color: var(--muted); margin: 5px 0; }
+.personal-more, .personal-back { font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; margin: 12px 0 0; font-weight: 500; }
+.personal-back { margin: 0 0 20px; color: var(--muted); }
+.personal-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.personal-filters button { border: 1px solid var(--border); color: var(--foreground); border-radius: 6px; padding: 6px 10px; font-size: 12px; background: var(--background); }
+.personal-filters button[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+.personal-hobbies { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.personal-hobby { padding: 16px; border: 1px solid var(--border); border-radius: 9px; min-width: 0; }
+.personal-hobby-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.personal-hobby-heading h3, .personal-hobby-heading .personal-meta { margin: 0; }
+.personal-hobby-symbol { flex: 0 0 35px; width: 35px; height: 35px; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--border); border-radius: 6px; font-size: 22px; }
+.chess-symbol { font-family: Georgia, serif; }
+.personal-hobby .project-links { margin-top: 10px; }
+.personal-hobby .personal-list { margin: 10px 0; }
+.personal-gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,130px),1fr)); gap: 12px; margin: 16px 0; }
+.personal-gallery figure { margin: 0; min-width: 0; }
+.personal-gallery img { width: 100%; height: auto; max-height: 380px; object-fit: contain; display: block; border: 1px solid var(--border); background: var(--soft); border-radius: 8px; }
+.personal-gallery figcaption { margin-top: 7px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.personal-article { max-width: 100%; }
+.personal-article > p, .personal-article section > p { font-size: 14px; line-height: 1.8; margin: 12px 0; }
+.personal-article > h2, .personal-article section > h2 { font-size: 18px; font-weight: 600; margin: 29px 0 9px; }
+.personal-article pre { overflow-x: auto; background: var(--soft); border: 1px solid var(--border); border-radius: 7px; padding: 14px; font-size: 12px; line-height: 1.7; }
+.personal-article .detail-list { margin-top: 12px; }
+.personal-nav a:focus-visible, .personal-list a:focus-visible, .personal-more:focus-visible, .personal-back:focus-visible, .personal-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; border-radius: 2px; }
+@media (max-width: 550px) { .toolbar { margin-bottom: 20px; } .personal-nav { gap: 8px 17px; margin-bottom: 29px; } .personal-nav a { font-size: 12px; } .personal-hobbies { grid-template-columns: 1fr; } .personal-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } .personal-heading { margin-bottom: 24px; } }
