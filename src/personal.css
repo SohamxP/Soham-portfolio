@@ -102,3 +102,39 @@
   .personal-music-full .personal-music-groups { gap: 15px; }
   .personal-home-hobbies .personal-streak { margin-top: 12px; padding-top: 0; }
 }
+
+/* Personal status, chess profile, record collection and archive. */
+.personal-status { display: flex; align-items: baseline; gap: 9px; margin: -19px 0 30px; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+.personal-status strong { color: var(--foreground); font-weight: 550; }
+.personal-status-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #719782; align-self: baseline; transform: translateY(-1px); }
+.personal-chess-avatar { flex: 0 0 35px; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--soft); font: 23px Georgia, serif; }
+.personal-chess-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.personal-chess-ratings { display: grid; grid-template-columns: repeat(auto-fit,minmax(55px,1fr)); margin: 12px 0 0; padding: 9px 0; border-block: 1px solid var(--border); gap: 8px; }
+.personal-chess-ratings dt { color: var(--muted); font-size: 11px; }
+.personal-chess-ratings dd { margin: 4px 0 0; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+.personal-chess .personal-streak { display: flex; align-items: center; gap: 9px; }
+.personal-streak-mark { color: #b58b62; font-size: 19px; flex-shrink: 0; }
+.personal-chess .personal-streak .personal-meta { margin: 2px 0 0; }
+.personal-chess .personal-chess-source { font-size: 10px; color: var(--muted); margin: 10px 0 0; }
+.personal-record-group + .personal-record-group { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--border); }
+.personal-record-group > h4 { font-size: 13px; font-weight: 600; margin: 0 0 11px; }
+.personal-record-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,145px),1fr)); gap: 13px; }
+.personal-record { min-width: 0; }
+.personal-record-art { position: relative; aspect-ratio: 16 / 9; background: var(--soft); border: 1px solid var(--border); border-radius: 7px; }
+.personal-record-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--muted); }
+.personal-record-art > .poster-link { position: absolute; inset: 0; }
+.personal-record-art > img { position: absolute; inset: 0; }
+.personal-record-copy { padding: 8px 1px 0; overflow-wrap: anywhere; }
+.personal-record-copy h4 { font-size: 13px; font-weight: 600; margin: 0 0 3px; }
+.personal-record-copy h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.personal-record-copy p { font-size: 12px; color: var(--muted); margin: 0; }
+.personal-collection-intro { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 0 0 13px; }
+.personal-archive-group + .personal-archive-group { margin-top: 12px; }
+.personal-archive-group > h3 { margin: 0 0 12px; font-size: 14px; }
+.personal-archive-interest { border-top: 1px solid var(--border); padding: 12px 0 0; }
+.personal-archive-interest + .personal-archive-interest { margin-top: 12px; }
+.personal-archive-interest summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.personal-archive-interest[open] > .personal-interest { margin-top: 12px; }
+.personal-archive-track > .personal-meta { margin: 5px 0 0; }
+@media(max-width:550px) { .personal-status { margin-top: -15px; } .personal-record-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } }
+@media(max-width:320px) { .personal-record-grid { grid-template-columns: minmax(0,1fr); } }

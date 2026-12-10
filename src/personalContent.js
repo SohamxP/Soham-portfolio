@@ -4,11 +4,16 @@ export const articlePath = a => '/writing/' + a.slug;
 // Edit this file to update personal interests and add approved writing.
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
+  // Set to an empty string to hide the status.
+  status: 'Working on this website and following the World Chess Championship.',
+  // Add links you genuinely want to share; the section is hidden while empty.
+  finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username: 'ReheSoham',
     // Historical milestone, not a current streak counter.
     milestone: { days: 217, asOf: 'Dec 1, 2026' },
   },
+  // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
     {
       title: 'World Chess Championship 2026',
@@ -24,7 +29,7 @@ export const personal = {
     },
   ],
   music: {
-    // Replace the first track to change the homepage's On repeat pick.
+    // Add a new current track first; set archivedAt on an old one to preserve it.
     // The thumbnail is derived from the YouTube URL automatically.
     tracks: [
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },

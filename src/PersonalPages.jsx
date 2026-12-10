@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadChessProfile, readChessCache } from './chessProfile';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
 const nav = [['Home','/'],['Work','/work'],...(articles.length ? [['Writing','/writing']] : []),['Lately','/lately'],['About','/about']];
@@ -8,6 +9,10 @@ export function SiteNavigation({path}) {
     const active = path === href || (href !== '/' && path.startsWith(href+'/'));
     return <a key={href} href={href} aria-current={active?'page':undefined}>{name}</a>;
   })}</nav>;
+}
+export function PersonalStatus() {
+  if (!personal.status?.trim()) return null;
+  return <p className="personal-status"><span className="personal-status-dot" aria-hidden="true"/><span><strong>Lately:</strong> {personal.status}</span></p>;
 }
 export function PageHeading({title, description, children}) {
   return <header className="personal-heading"><h1>{title}</h1><p>{description}</p>{children}</header>;
@@ -59,29 +64,52 @@ function SongRow({track}) {
     <div className="personal-song-copy"><h3>{track.url ? <Out href={track.url}>{track.title}</Out> : track.title}</h3><p>{track.artist}</p></div>
   </div>;
 }
+function RecordTile({track}) {
+  const image=track.image || youtubeThumbnail(track.url);
+  return <article className="personal-record">
+    <div className="personal-record-art">
+      <span aria-hidden="true" className="personal-record-fallback">♫</span>
+      <Poster key={image} src={image} alt={track.title+' — '+track.artist+' video artwork'} href={track.url}/>
+    </div>
+    <div className="personal-record-copy"><h4>{track.url ? <Out href={track.url}>{track.title}</Out> : track.title}</h4><p>{track.artist}</p>{track.note && <p className="personal-meta">{track.note}</p>}</div>
+  </article>;
+}
 function Music({compact=false}) {
-  const tracks=compact?personal.music.tracks.slice(0,1):personal.music.tracks;
+  const active=personal.music.tracks.filter(t=>!t.archivedAt);
+  const tracks=compact?active.slice(0,1):active;
   return <div className={'personal-hobby'+(compact?' personal-music-compact':' personal-music-full')}>
     <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>{compact?'On repeat':'Music'}</h3><p className="personal-meta">{compact?'Music · YouTube':'Listening on YouTube'}</p></div></div>
-    <div className="personal-music-groups">
-      <div className="personal-music-group">
-        {!compact && <h4>On repeat</h4>}
-        {tracks.length ? <div className="personal-list personal-song-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div> : <p>My on-repeat picks will live here.</p>}
-      </div>
-      {!compact && personal.music.favorites.length > 0 && <div className="personal-music-group"><h4>All-time favorites</h4><div className="personal-list personal-song-list">{personal.music.favorites.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></div>}
-    </div>
-    {!compact && personal.music.playlist && <p><Out href={personal.music.playlist}>My playlist</Out></p>}
+    {compact ? (tracks.length ? <div className="personal-music-groups"><div className="personal-music-group"><div className="personal-list personal-song-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></div></div> : <p>Nothing on repeat right now.</p>) : <>
+      {tracks.length > 0 && <section className="personal-record-group"><h4>On repeat</h4><div className="personal-record-grid">{tracks.map(t=><RecordTile track={t} key={t.url || t.title}/>)}</div></section>}
+      {personal.music.favorites.length > 0 && <section className="personal-record-group"><h4>All-time favorites</h4><div className="personal-record-grid">{personal.music.favorites.map(t=><RecordTile track={t} key={t.url || t.title}/>)}</div></section>}
+      {personal.music.playlist && <p><Out href={personal.music.playlist}>My playlist</Out></p>}
+    </>}
   </div>;
 }
-function Chess() {
+function ChessAvatar({src}) {
+  const [failed,setFailed]=useState(false);
+  return <span className="personal-chess-avatar">{src && !failed ? <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/> : <span aria-hidden="true">♞</span>}</span>;
+}
+function Chess({compact=false}) {
   const chess=personal.chess;
-  return <div className="personal-hobby">
+  const [data,setData]=useState(()=>readChessCache(chess.username));
+  useEffect(()=>{
+    if (!chess.username) return;
+    let active=true;
+    loadChessProfile(chess.username).then(value=>{if(active && value) setData(value);}).catch(()=>{});
+    return ()=>{active=false;};
+  },[chess.username]);
+  const ratings=data?.ratings || [];
+  return <div className="personal-hobby personal-chess">
     <div className="personal-hobby-heading">
-      <span className="personal-hobby-symbol chess-symbol" aria-hidden="true">♞</span>
+      <ChessAvatar key={data?.avatar || 'default'} src={data?.avatar}/>
       <div><h3>On the Board</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
-    {chess.milestone && <div className="personal-streak"><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div>}
+    {ratings.length>0 && <dl className="personal-chess-ratings">{ratings.map(r=><div key={r.label}><dt>{r.label}</dt><dd>{r.rating}</dd></div>)}</dl>}
+    {chess.milestone && <div className="personal-streak"><span className="personal-streak-mark" aria-hidden="true">✦</span><div><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div></div>}
+    {!compact && data?.fetchedAt && ratings.length>0 && <p className="personal-meta">Ratings fetched {noteDate(data.fetchedAt.slice(0,10))}.</p>}
+    <p className="personal-chess-source">Independent site · Not affiliated with Chess.com.</p>
   </div>;
 }
 function noteExcerpt(text, limit=150) {
@@ -108,26 +136,51 @@ function InterestNotes({interest,compact}) {
     {compact && <a className="personal-more" href="/lately#interests">Read my thoughts →</a>}
   </div>;
 }
+function InterestEntry({interest:i,compact=false,archived=false}) {
+  return <div className="personal-interest">
+    <div className="personal-interest-overview">
+      <Poster key={i.image} src={i.image} alt={i.imageAlt || i.title} href={i.imageSource || i.url} className="interest-poster"/>
+      <div className="personal-interest-copy">
+        <p className="personal-meta">{archived ? 'Archived '+noteDate(i.archivedAt) : i.category}</p>
+        <p><strong>{i.url ? <Out href={i.url}>{i.title}</Out> : i.title}</strong></p>
+        {i.detail && <p>{i.detail}</p>}
+        {i.imageCredit && <p className="personal-meta">{i.imageCredit}</p>}
+      </div>
+    </div>
+    <InterestNotes interest={i} compact={compact}/>
+  </div>;
+}
 function Interests({compact=false}) {
-  if (!personal.interests.length) return null;
+  const active=personal.interests.filter(i=>!i.archivedAt);
+  if (!active.length) return null;
   return <section id="interests" className={'personal-interests'+(compact?' personal-interests-compact':'')}>
     <h3>Currently hooked on</h3>
-    {personal.interests.map(i => <div className="personal-interest" key={i.title}>
-      <div className="personal-interest-overview">
-        <Poster key={i.image} src={i.image} alt={i.imageAlt || i.title} href={i.imageSource || i.url} className="interest-poster"/>
-        <div className="personal-interest-copy">
-          <p className="personal-meta">{i.category}</p>
-          <p><strong>{i.url ? <Out href={i.url}>{i.title}</Out> : i.title}</strong></p>
-          {i.detail && <p>{i.detail}</p>}
-          {i.imageCredit && <p className="personal-meta">{i.imageCredit}</p>}
-        </div>
-      </div>
-      <InterestNotes interest={i} compact={compact}/>
-    </div>)}
+    {active.map(i=><InterestEntry key={i.title} interest={i} compact={compact}/>)}
+  </section>;
+}
+function WorthALook() {
+  const finds=personal.finds.filter(f=>f.title && f.url).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!finds.length) return null;
+  return <section className="section" id="worth-a-look"><h2 className="section-title">Worth a Look</h2>
+    <p className="personal-collection-intro">Things I've come across and wanted to share.</p>
+    <div className="personal-list">{finds.map(f=><article className="personal-list-item" key={f.url}>
+      <p className="personal-meta">{[f.category,f.date && noteDate(f.date)].filter(Boolean).join(' · ')}</p>
+      <h3><Out href={f.url}>{f.title}</Out></h3>{f.note && <p>{f.note}</p>}
+    </article>)}</div>
+  </section>;
+}
+function PersonalArchive() {
+  const interests=personal.interests.filter(i=>i.archivedAt).slice().sort((a,b)=>b.archivedAt.localeCompare(a.archivedAt));
+  const tracks=personal.music.tracks.filter(t=>t.archivedAt).slice().sort((a,b)=>b.archivedAt.localeCompare(a.archivedAt));
+  if (!interests.length && !tracks.length) return null;
+  return <section className="section" id="archive"><h2 className="section-title">From the archive</h2>
+    <p className="personal-collection-intro">Things I used to be hooked on, and music that was once on repeat.</p>
+    {interests.length>0 && <div className="personal-interests personal-archive-group"><h3>Previously hooked on</h3>{interests.map(i=><details className="personal-archive-interest" key={i.title+'-'+i.archivedAt}><summary>{i.title}<span className="personal-meta"> · {noteDate(i.archivedAt)}</span></summary><InterestEntry interest={i} archived/></details>)}</div>}
+    {tracks.length>0 && <div className="personal-hobby personal-archive-group"><h3>Previously on repeat</h3><div className="personal-record-grid">{tracks.map((t,index)=><div className="personal-archive-track" key={(t.url||t.title)+'-'+t.archivedAt+'-'+index}><RecordTile track={t}/><p className="personal-meta">Archived {noteDate(t.archivedAt)}</p></div>)}</div></div>}
   </section>;
 }
 export function NowPreview() {
-  return <><div className="personal-hobbies personal-home-hobbies"><Music compact/><Chess/></div><Interests compact/></>;
+  return <><div className="personal-hobbies personal-home-hobbies"><Music compact/><Chess compact/></div><Interests compact/></>;
 }
 export function NowPage() {
   return <div className="personal-now">
@@ -139,5 +192,7 @@ export function NowPage() {
         <Music/>
       </div>
     </section>
+    <WorthALook/>
+    <PersonalArchive/>
   </div>;
 }

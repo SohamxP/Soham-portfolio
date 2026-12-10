@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
-import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, ProjectMedia, ProjectCaseStudy, ArticlePage } from './PersonalPages';
+import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, PersonalStatus, ProjectMedia, ProjectCaseStudy, ArticlePage } from './PersonalPages';
 import { projectPath, articlePath, publishedArticles as articles } from './personalContent';
 import './personal.css';
 
@@ -194,6 +194,7 @@ function App() {
 <div className="intro-copy"><p className="identity-label">Hey, I'm</p><h1>{profile.name}</h1><p className="tagline">I build software, explore ideas, and enjoy figuring out how things work.</p><p className="identity-role">Computer Science · Mathematics Minor · UT Arlington</p><p className="personal-intro-detail">This is my little corner of the internet — a place for my work, things I've learned, and interests beyond code.</p></div>
 <img className="avatar" src="/profile.jpg" loading="eager" decoding="async" fetchPriority="high" alt="Portrait of Soham Panchal" width="102" height="102"/>
 </header>
+        <PersonalStatus/>
         <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
         <Section title="Selected work"><FeaturedWork projects={projects}/><a className="personal-more" href="/work">All work <Icon name="arrow" size={13}/></a></Section>
         {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
