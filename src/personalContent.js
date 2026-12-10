@@ -11,7 +11,7 @@ export const personal = {
   chess: {
     username: 'ReheSoham',
     // Historical milestone, not a current streak counter.
-    milestone: { days: 217, asOf: 'Dec 1, 2026' },
+    milestone: { days: 217, asOf: 'Dec 10, 2026' },
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
@@ -32,12 +32,17 @@ export const personal = {
     // Add a new current track first; set archivedAt on an old one to preserve it.
     // The thumbnail is derived from the YouTube URL automatically.
     tracks: [
+      { title: 'BURE DIN', artist: 'Seedhe Maut ft. Mick Jenkins', url: 'https://www.youtube.com/watch?v=YlGTkStN5dw' },
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },
     ],
     // Optional: add all-time favorites here; section appears when populated.
     favorites: [
       { title: 'No Cap', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=PejQbGZraqg' },
       { title: 'Lamhe', artist: 'Azooz', url: 'https://www.youtube.com/watch?v=lEi613gA8h8' },
+      { title: 'Naaz', artist: 'Siyaahi', url: 'https://www.youtube.com/watch?v=a4ME0-3fZSg' },
+      { title: 'BUZZ', artist: 'Seedhe Maut x KR$NA', url: 'https://www.youtube.com/watch?v=EtRDi6HhCfg' },
+      { title: 'Maina', artist: 'Seedhe Maut x Sez on the Beat', url: 'https://www.youtube.com/watch?v=k-6ZDSIMEtY' },
+      { title: 'No Losses', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=ed9Ustk2g6w' },
     ],
     playlist: '',
   },
