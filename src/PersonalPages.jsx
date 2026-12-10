@@ -78,7 +78,7 @@ function Chess() {
   return <div className="personal-hobby">
     <div className="personal-hobby-heading">
       <span className="personal-hobby-symbol chess-symbol" aria-hidden="true">♞</span>
-      <div><h3>Chess corner</h3><p className="personal-meta">Chess.com</p></div>
+      <div><h3>On the Board</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
     {chess.milestone && <div className="personal-streak"><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div>}
