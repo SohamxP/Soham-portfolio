@@ -15,10 +15,17 @@ export const personal = {
       detail: 'D Gukesh vs Javokhir Sindarov',
       url: 'https://worldchampionship.fide.com/',
       category: 'Watching',
+      image: 'https://i.ytimg.com/vi/ZBkJIHUPevM/hqdefault.jpg',
+      imageAlt: 'Official FIDE World Chess Championship 2026 promotional video thumbnail',
+      imageCredit: 'FIDE chess · official promo',
+      imageSource: 'https://www.youtube.com/watch?v=ZBkJIHUPevM',
+      // Add your own dated thoughts here. Newest entries appear first.
+      updates: [],
     },
   ],
   music: {
     // Replace the first track to change the homepage's On repeat pick.
+    // The thumbnail is derived from the YouTube URL automatically.
     tracks: [
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },
     ],

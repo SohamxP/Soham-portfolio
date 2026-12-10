@@ -130,7 +130,7 @@ const searchItems = [
   { name: 'Home', hint: 'Introduction and featured work', url: '/' },
   { name: 'Work', hint: 'Experience and projects', url: '/work' },
   ...(articles.length ? [{ name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' }] : []),
-  { name: 'Now', hint: 'Music, chess and current interests', url: '/now' },
+  { name: 'Lately', hint: 'Music, chess and current interests', url: '/lately' },
   { name: 'About', hint: 'Background and education', url: '/about' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
   ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: projectPath(p) })),
@@ -164,7 +164,8 @@ function CommandPalette({ onClose }) {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const path = pathname === '/now' ? '/lately' : pathname;
   useEffect(() => {
     const name = path === '/' ? '' : path.startsWith('/work/') ? projects.find(p => projectPath(p) === path)?.name : path.startsWith('/writing/') ? articles.find(a => articlePath(a) === path)?.title : path.slice(1);
     document.title = name ? `${name.charAt(0).toUpperCase() + name.slice(1)} | ${profile.name}` : `${profile.name} — Personal website`;
@@ -196,7 +197,7 @@ function App() {
         <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
         <Section title="Selected work"><FeaturedWork projects={projects}/><a className="personal-more" href="/work">All work <Icon name="arrow" size={13}/></a></Section>
         {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
-        <Section title="Lately"><NowPreview/><a className="personal-more" href="/now">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
+        <Section title="Lately"><NowPreview/><a className="personal-more" href="/lately">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
       </> : path === '/work' ? <>
         <PageHeading title="Work" description="Things I've built, problems I've worked on, and what I've learned along the way."/>
         <Section title="Experience" id="experience">{experience.map(job => {
@@ -242,7 +243,7 @@ function App() {
         <Section title="Stack" id="stack"><TechnologyStack/></Section>
         <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
       </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
-      : path === '/now' ? <><PageHeading title="Now" description="A snapshot of what I'm interested in these days."/><NowPage/></>
+      : path === '/lately' ? <><PageHeading title="Lately" description="A snapshot of what I'm interested in these days."/><NowPage/></>
       : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
         <div className="overview-card">
           <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>

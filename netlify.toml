@@ -5,6 +5,11 @@
   force = true
 
 [[redirects]]
+  from = "/now"
+  to = "/lately"
+  status = 301
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

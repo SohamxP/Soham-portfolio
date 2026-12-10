@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
-const nav = [['Home','/'],['Work','/work'],...(articles.length ? [['Writing','/writing']] : []),['Now','/now'],['About','/about']];
+const nav = [['Home','/'],['Work','/work'],...(articles.length ? [['Writing','/writing']] : []),['Lately','/lately'],['About','/about']];
 function Out({href, children}) { return <a href={href} target="_blank" rel="noopener noreferrer">{children} ↗</a>; }
 export function SiteNavigation({path}) {
   return <nav className="personal-nav" aria-label="Main navigation">{nav.map(([name,href]) => {
@@ -34,11 +34,41 @@ export function ProjectCaseStudy({project}) {
 export function ArticlePage({article}) {
   return <article className="personal-article"><a className="personal-back" href="/writing">← All writing</a><PageHeading title={article.title} description={article.summary}/><p className="personal-meta">{article.category}{article.draft?' · Preview draft — review before publishing':''}</p>{article.sections.map(s=><section key={s.title}><h2>{s.title}</h2>{s.paragraphs.map(p=><p key={p}>{p}</p>)}{s.code&&<pre><code>{s.code}</code></pre>}</section>)}{article.project && <><h2>Related project</h2><a className="personal-more" href={'/work/'+article.project}>Read the case study ↗</a></>}</article>;
 }
+// A video thumbnail uses the publisher's original artwork, not a generated cover.
+function youtubeThumbnail(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    const id = host === 'youtu.be' ? parts[0] :
+      ['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(host)
+        ? parsed.searchParams.get('v') || (['shorts','live','embed'].includes(parts[0]) ? parts[1] : '') : '';
+    return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg' : '';
+  } catch { return ''; }
+}
+function Poster({src,alt,href,className=''}) {
+  const [failed,setFailed]=useState(false);
+  if (!src || failed) return null;
+  const image=<img className={'personal-poster '+className} src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>;
+  return href ? <a className="poster-link" href={href} target="_blank" rel="noopener noreferrer">{image}</a> : image;
+}
+function SongRow({track}) {
+  const image=track.image || youtubeThumbnail(track.url);
+  return <div className="personal-list-item personal-song">
+    <Poster key={image} src={image} alt={track.title+' — '+track.artist+' video artwork'} href={track.url}/>
+    <div className="personal-song-copy"><h3>{track.url ? <Out href={track.url}>{track.title}</Out> : track.title}</h3><p>{track.artist}</p></div>
+  </div>;
+}
 function Music({compact=false}) {
   const tracks=compact?personal.music.tracks.slice(0,1):personal.music.tracks;
-  return <div className="personal-hobby"><div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>On repeat</h3><p className="personal-meta">Music · YouTube</p></div></div>{tracks.length ? <div className="personal-list">{tracks.map(t=><div className="personal-list-item" key={t.url}><h3><Out href={t.url}>{t.title}</Out></h3><p>{t.artist}</p></div>)}</div> : <p>Switching to YouTube for music. My on-repeat picks will live here.</p>}{!compact&&personal.music.playlist&&<Out href={personal.music.playlist}>My playlist</Out>}{!compact && personal.music.favorites.length > 0 && <><h3 className="personal-favorites-heading">All-time favorites</h3><div className="personal-list">{personal.music.favorites.map((t,i)=><div className="personal-list-item" key={t.url || i}><h3>{t.url ? <Out href={t.url}>{t.title}</Out> : t.title}</h3><p>{t.artist}</p></div>)}</div></>}</div>;
+  return <div className="personal-hobby">
+    <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>On repeat</h3><p className="personal-meta">Music · YouTube</p></div></div>
+    {tracks.length ? <div className="personal-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div> : <p>My on-repeat picks will live here.</p>}
+    {!compact && personal.music.favorites.length > 0 && <><h3 className="personal-favorites-heading">All-time favorites</h3><div className="personal-list">{personal.music.favorites.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></>}
+    {!compact && personal.music.playlist && <p><Out href={personal.music.playlist}>My playlist</Out></p>}
+  </div>;
 }
-function Chess({compact=false}) {
+function Chess() {
   const chess=personal.chess;
   return <div className="personal-hobby">
     <div className="personal-hobby-heading">
@@ -46,27 +76,58 @@ function Chess({compact=false}) {
       <div><h3>Chess corner</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
-    {!compact && chess.milestone && <p className="personal-meta">{chess.milestone.days}-day streak reached on {chess.milestone.asOf}</p>}
+    {chess.milestone && <div className="personal-streak"><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div>}
+  </div>;
+}
+function noteExcerpt(text, limit=150) {
+  const clean=text.trim().replace(/\s+/g,' ');
+  if(clean.length<=limit) return clean;
+  const cut=clean.slice(0,limit+1);
+  const space=cut.lastIndexOf(' ');
+  return (space>0?cut.slice(0,space):cut.slice(0,limit)).trimEnd()+'…';
+}
+function noteDate(date) {
+  const parsed=new Date(date+'T00:00:00Z');
+  return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(parsed);
+}
+function InterestNotes({interest,compact}) {
+  const notes=(interest.updates || []).filter(n=>n.date && typeof n.text==='string' && n.text.trim()).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if (!notes.length) return null;
+  return <div className="personal-interest-notes">
+    <h4>{compact?'Latest thought':'My thoughts'}</h4>
+    {(compact?notes.slice(0,1):notes).map((n,index)=><article className="personal-note" key={n.date+'-'+index}>
+      <time className="personal-meta" dateTime={n.date}>{noteDate(n.date)}</time>
+      {n.title && <h5>{n.title}</h5>}
+      {compact ? <p>{noteExcerpt(n.summary?.trim() || n.text)}</p> : n.text.split(/\n\s*\n/).map((paragraph,i)=><p key={i}>{paragraph}</p>)}
+    </article>)}
+    {compact && <a className="personal-more" href="/lately#interests">Read my thoughts →</a>}
   </div>;
 }
 function Interests({compact=false}) {
   if (!personal.interests.length) return null;
-  return <div className={'personal-interests'+(compact?' personal-interests-compact':'')}>
+  return <section id="interests" className={'personal-interests'+(compact?' personal-interests-compact':'')}>
     <h3>Currently hooked on</h3>
     {personal.interests.map(i => <div className="personal-interest" key={i.title}>
-      <p className="personal-meta">{i.category}</p>
-      <p><strong>{i.url ? <Out href={i.url}>{i.title}</Out> : i.title}</strong></p>
-      {i.detail && <p>{i.detail}</p>}
+      <div className="personal-interest-overview">
+        <Poster key={i.image} src={i.image} alt={i.imageAlt || i.title} href={i.imageSource || i.url} className="interest-poster"/>
+        <div className="personal-interest-copy">
+          <p className="personal-meta">{i.category}</p>
+          <p><strong>{i.url ? <Out href={i.url}>{i.title}</Out> : i.title}</strong></p>
+          {i.detail && <p>{i.detail}</p>}
+          {i.imageCredit && <p className="personal-meta">{i.imageCredit}</p>}
+        </div>
+      </div>
+      <InterestNotes interest={i} compact={compact}/>
     </div>)}
-  </div>;
+  </section>;
 }
 export function NowPreview() {
-  return <><div className="personal-hobbies"><Music compact/><Chess compact/></div><Interests compact/></>;
+  return <><div className="personal-hobbies"><Music compact/><Chess/></div><Interests compact/></>;
 }
 export function NowPage() {
   return <div className="personal-now">
     <section className="section"><h2 className="section-title">Building</h2><p>Reworking this website into a more personal space for projects, writing and interests.</p></section>
-    <section className="section"><Interests/></section>
+    <div className="section"><Interests/></div>
     <section className="section"><h2 className="section-title">Outside of code</h2><div className="personal-hobbies"><Music/><Chess/></div></section>
   </div>;
 }

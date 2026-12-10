@@ -53,3 +53,29 @@
 .personal-interest .personal-meta { font-size: 11px; color: var(--muted); }
 .personal-interest a:hover, .chess-profile-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .personal-hobby .personal-favorites-heading { margin-top: 16px; }
+
+/* Publisher thumbnails, restrained streak, and a small dated journal. */
+.personal-song { display: flex; align-items: center; gap: 11px; padding: 10px; }
+.personal-song > .poster-link { flex: 0 0 76px; width: 76px; }
+.personal-song-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.personal-song-copy h3 { font-size: 13px; margin: 0 0 3px; }
+.personal-song-copy p { margin: 0; color: var(--muted); font-size: 12px; }
+.poster-link { display: block; border-radius: 6px; overflow: hidden; }
+.poster-link:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+.personal-poster { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.personal-streak { margin-top: 12px; }
+.personal-streak strong { font-size: 14px; }
+.personal-interest-overview { display: flex; align-items: center; gap: 15px; }
+.personal-interest-overview > .poster-link { width: 165px; flex: 0 0 165px; }
+.personal-interest-copy { flex: 1; min-width: 0; }
+.personal-interest-notes { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 13px; }
+.personal-interest-notes h4 { font-size: 12px; font-weight: 600; margin: 0 0 9px; }
+.personal-note h5 { font-size: 13px; margin: 4px 0; }
+.personal-note p { white-space: pre-line; }
+.personal-note + .personal-note { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.personal-interest-notes .personal-more { margin-top: 8px; }
+.personal-now .personal-interest-overview > .poster-link { flex-basis: 220px; width: 220px; }
+@media (max-width: 550px) {
+  .personal-interest-overview { flex-direction: column; align-items: stretch; }
+  .personal-interest-overview > .poster-link, .personal-now .personal-interest-overview > .poster-link { width: 100%; flex-basis: auto; max-width: 360px; }
+}
