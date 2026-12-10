@@ -6,19 +6,26 @@ export const articlePath = a => '/writing/' + a.slug;
 export const personal = {
   chess: {
     username: 'ReheSoham',
-    following: 'World Chess Championship 2026',
-    matchup: 'D Gukesh vs Javokhir Sindarov',
-    eventUrl: 'https://worldchampionship.fide.com/',
-    streak: { days: 217, asOf: 'Dec 1, 2026' },
-    note: '',
+    // Historical milestone, not a current streak counter.
+    milestone: { days: 217, asOf: 'Dec 1, 2026' },
   },
+  interests: [
+    {
+      title: 'World Chess Championship 2026',
+      detail: 'D Gukesh vs Javokhir Sindarov',
+      url: 'https://worldchampionship.fide.com/',
+      category: 'Watching',
+    },
+  ],
   music: {
     // Replace the first track to change the homepage's On repeat pick.
     tracks: [
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },
     ],
     // Optional: add all-time favorites here; section appears when populated.
-    favorites: [],
+    favorites: [
+      { title: 'No Cap', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=PejQbGZraqg' },
+    ],
     playlist: '',
   },
 };

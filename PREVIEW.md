@@ -7,7 +7,8 @@ Test `npm run lint` and `npm run build` before merging.
 
 Edit `src/personalContent.js`:
 - Music: replace the first entry in `personal.music.tracks` with a song title, artist and normal YouTube URL. Vite reloads when saved. Add optional all-time favorites to `personal.music.favorites` using the same shape.
-- Chess: update `following`, `matchup`, `eventUrl` and the dated streak snapshot when appropriate. Streak is manually reported, not a live statistic.
+- Chess: update `personal.chess.username` if needed. The 217-day streak is a dated historical milestone shown only on Now, not a live statistic. No automatic counter is used.
+- Interests: edit `personal.interests` to change the Currently hooked on section. It is separate from the chess profile and can include any topic, not only chess.
 - Writing: add your own article to `articles` using the shape below. The navigation, homepage section, search results and article routes only expose published articles. Nothing is shown while there are none.
 - Screenshots: empty for now. Add real images later using the `screenshots` mapping keyed by project slug.
 

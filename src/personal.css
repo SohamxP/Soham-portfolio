@@ -41,3 +41,15 @@
 .personal-article .detail-list { margin-top: 12px; }
 .personal-nav a:focus-visible, .personal-list a:focus-visible, .personal-more:focus-visible, .personal-back:focus-visible, .personal-filters button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; border-radius: 2px; }
 @media (max-width: 550px) { .toolbar { margin-bottom: 20px; } .personal-nav { gap: 8px 17px; margin-bottom: 29px; } .personal-nav a { font-size: 12px; } .personal-hobbies { grid-template-columns: 1fr; } .personal-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } .personal-heading { margin-bottom: 24px; } }
+
+/* Compact chess profile and separate, general current interests. */
+.personal-hobbies { align-items: start; }
+.chess-profile-link { font-weight: 600; }
+.personal-interests { border: 1px solid var(--border); border-radius: 9px; padding: 16px; min-width: 0; }
+.personal-interests-compact { margin-top: 12px; }
+.personal-interests h3 { margin: 0 0 9px; font-size: 15px; font-weight: 600; }
+.personal-interest + .personal-interest { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.personal-interest p { font-size: 13px; line-height: 1.7; margin: 3px 0; }
+.personal-interest .personal-meta { font-size: 11px; color: var(--muted); }
+.personal-interest a:hover, .chess-profile-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.personal-hobby .personal-favorites-heading { margin-top: 16px; }

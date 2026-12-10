@@ -36,13 +36,37 @@ export function ArticlePage({article}) {
 }
 function Music({compact=false}) {
   const tracks=compact?personal.music.tracks.slice(0,1):personal.music.tracks;
-  return <div className="personal-hobby"><div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>On repeat</h3><p className="personal-meta">Music · YouTube</p></div></div>{tracks.length ? <div className="personal-list">{tracks.map(t=><div className="personal-list-item" key={t.url}><h3><Out href={t.url}>{t.title}</Out></h3><p>{t.artist}</p></div>)}</div> : <p>Switching to YouTube for music. My on-repeat picks will live here.</p>}{!compact&&personal.music.playlist&&<Out href={personal.music.playlist}>My playlist</Out>}{!compact && personal.music.favorites.length > 0 && <><h3 className="personal-favorites-heading">All-time favorites</h3><div className="personal-list">{personal.music.favorites.map((t,i)=><div className="personal-list-item" key={t.url || i}><h3>{t.url ? <Out href={t.url}>{t.title}</Out> : t.title}</h3><p>{t.artist}</p></div>)}</div></>}<p className="personal-meta">Curated picks, not live listening history.</p></div>;
+  return <div className="personal-hobby"><div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>On repeat</h3><p className="personal-meta">Music · YouTube</p></div></div>{tracks.length ? <div className="personal-list">{tracks.map(t=><div className="personal-list-item" key={t.url}><h3><Out href={t.url}>{t.title}</Out></h3><p>{t.artist}</p></div>)}</div> : <p>Switching to YouTube for music. My on-repeat picks will live here.</p>}{!compact&&personal.music.playlist&&<Out href={personal.music.playlist}>My playlist</Out>}{!compact && personal.music.favorites.length > 0 && <><h3 className="personal-favorites-heading">All-time favorites</h3><div className="personal-list">{personal.music.favorites.map((t,i)=><div className="personal-list-item" key={t.url || i}><h3>{t.url ? <Out href={t.url}>{t.title}</Out> : t.title}</h3><p>{t.artist}</p></div>)}</div></>}</div>;
 }
 function Chess({compact=false}) {
   const chess=personal.chess;
-  return <div className="personal-hobby"><div className="personal-hobby-heading"><span className="personal-hobby-symbol chess-symbol" aria-hidden="true">♞</span><div><h3>Chess corner</h3><p className="personal-meta">Away from the keyboard</p></div></div><p><Out href={chess.eventUrl}>{chess.following}</Out></p><p>{chess.matchup}</p>{chess.streak && <p><strong>{chess.streak.days}-day streak</strong> <span className="personal-meta">· as of {chess.streak.asOf}</span></p>}{!compact&&chess.note&&<p>{chess.note}</p>}<div className="project-links">{chess.username&&<Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username} on Chess.com</Out>}<a href="/work/plysense">PlySense ↗</a>{!compact&&<Out href="https://www.chess.com/">Chess.com</Out>}</div></div>;
+  return <div className="personal-hobby">
+    <div className="personal-hobby-heading">
+      <span className="personal-hobby-symbol chess-symbol" aria-hidden="true">♞</span>
+      <div><h3>Chess corner</h3><p className="personal-meta">Chess.com</p></div>
+    </div>
+    {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
+    {!compact && chess.milestone && <p className="personal-meta">{chess.milestone.days}-day streak reached on {chess.milestone.asOf}</p>}
+  </div>;
 }
-export function NowPreview() { return <div className="personal-hobbies"><Music compact/><Chess compact/></div>; }
+function Interests({compact=false}) {
+  if (!personal.interests.length) return null;
+  return <div className={'personal-interests'+(compact?' personal-interests-compact':'')}>
+    <h3>Currently hooked on</h3>
+    {personal.interests.map(i => <div className="personal-interest" key={i.title}>
+      <p className="personal-meta">{i.category}</p>
+      <p><strong>{i.url ? <Out href={i.url}>{i.title}</Out> : i.title}</strong></p>
+      {i.detail && <p>{i.detail}</p>}
+    </div>)}
+  </div>;
+}
+export function NowPreview() {
+  return <><div className="personal-hobbies"><Music compact/><Chess compact/></div><Interests compact/></>;
+}
 export function NowPage() {
-  return <div className="personal-now"><section className="section"><h2 className="section-title">Building</h2><p>Reworking this website into a more personal space for projects, writing and interests.</p></section><section className="section"><h2 className="section-title">Outside of code</h2><div className="personal-hobbies"><Music/><Chess/></div></section></div>;
+  return <div className="personal-now">
+    <section className="section"><h2 className="section-title">Building</h2><p>Reworking this website into a more personal space for projects, writing and interests.</p></section>
+    <section className="section"><Interests/></section>
+    <section className="section"><h2 className="section-title">Outside of code</h2><div className="personal-hobbies"><Music/><Chess/></div></section>
+  </div>;
 }
