@@ -115,7 +115,6 @@
 .personal-chess .personal-streak { display: flex; align-items: center; gap: 9px; }
 .personal-streak-mark { color: #b58b62; font-size: 19px; flex-shrink: 0; }
 .personal-chess .personal-streak .personal-meta { margin: 2px 0 0; }
-.personal-chess .personal-chess-source { font-size: 10px; color: var(--muted); margin: 10px 0 0; }
 .personal-record-group + .personal-record-group { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--border); }
 .personal-record-group > h4 { font-size: 13px; font-weight: 600; margin: 0 0 11px; }
 .personal-record-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,145px),1fr)); gap: 13px; }

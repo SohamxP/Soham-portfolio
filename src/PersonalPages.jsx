@@ -75,8 +75,7 @@ function RecordTile({track}) {
   </article>;
 }
 function Music({compact=false}) {
-  const active=personal.music.tracks.filter(t=>!t.archivedAt);
-  const tracks=compact?active.slice(0,1):active;
+  const tracks=personal.music.tracks.filter(t=>!t.archivedAt);
   return <div className={'personal-hobby'+(compact?' personal-music-compact':' personal-music-full')}>
     <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>{compact?'On repeat':'Music'}</h3><p className="personal-meta">{compact?'Music · YouTube':'Listening on YouTube'}</p></div></div>
     {compact ? (tracks.length ? <div className="personal-music-groups"><div className="personal-music-group"><div className="personal-list personal-song-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></div></div> : <p>Nothing on repeat right now.</p>) : <>
@@ -109,7 +108,6 @@ function Chess({compact=false}) {
     {ratings.length>0 && <dl className="personal-chess-ratings">{ratings.map(r=><div key={r.label}><dt>{r.label}</dt><dd>{r.rating}</dd></div>)}</dl>}
     {chess.milestone && <div className="personal-streak"><span className="personal-streak-mark" aria-hidden="true">✦</span><div><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div></div>}
     {!compact && data?.fetchedAt && ratings.length>0 && <p className="personal-meta">Ratings fetched {noteDate(data.fetchedAt.slice(0,10))}.</p>}
-    <p className="personal-chess-source">Independent site · Not affiliated with Chess.com.</p>
   </div>;
 }
 function noteExcerpt(text, limit=150) {
