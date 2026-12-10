@@ -61,10 +61,15 @@ function SongRow({track}) {
 }
 function Music({compact=false}) {
   const tracks=compact?personal.music.tracks.slice(0,1):personal.music.tracks;
-  return <div className="personal-hobby">
-    <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>On repeat</h3><p className="personal-meta">Music · YouTube</p></div></div>
-    {tracks.length ? <div className="personal-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div> : <p>My on-repeat picks will live here.</p>}
-    {!compact && personal.music.favorites.length > 0 && <><h3 className="personal-favorites-heading">All-time favorites</h3><div className="personal-list">{personal.music.favorites.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></>}
+  return <div className={'personal-hobby'+(compact?' personal-music-compact':' personal-music-full')}>
+    <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>{compact?'On repeat':'Music'}</h3><p className="personal-meta">{compact?'Music · YouTube':'Listening on YouTube'}</p></div></div>
+    <div className="personal-music-groups">
+      <div className="personal-music-group">
+        {!compact && <h4>On repeat</h4>}
+        {tracks.length ? <div className="personal-list personal-song-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div> : <p>My on-repeat picks will live here.</p>}
+      </div>
+      {!compact && personal.music.favorites.length > 0 && <div className="personal-music-group"><h4>All-time favorites</h4><div className="personal-list personal-song-list">{personal.music.favorites.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></div>}
+    </div>
     {!compact && personal.music.playlist && <p><Out href={personal.music.playlist}>My playlist</Out></p>}
   </div>;
 }
@@ -122,12 +127,17 @@ function Interests({compact=false}) {
   </section>;
 }
 export function NowPreview() {
-  return <><div className="personal-hobbies"><Music compact/><Chess/></div><Interests compact/></>;
+  return <><div className="personal-hobbies personal-home-hobbies"><Music compact/><Chess/></div><Interests compact/></>;
 }
 export function NowPage() {
   return <div className="personal-now">
     <section className="section"><h2 className="section-title">Building</h2><p>Reworking this website into a more personal space for projects, writing and interests.</p></section>
-    <div className="section"><Interests/></div>
-    <section className="section"><h2 className="section-title">Outside of code</h2><div className="personal-hobbies"><Music/><Chess/></div></section>
+    <section className="section"><h2 className="section-title">Outside of code</h2>
+      <div className="personal-outside">
+        <Interests/>
+        <Chess/>
+        <Music/>
+      </div>
+    </section>
   </div>;
 }

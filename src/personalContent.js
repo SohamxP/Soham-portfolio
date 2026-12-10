@@ -32,6 +32,7 @@ export const personal = {
     // Optional: add all-time favorites here; section appears when populated.
     favorites: [
       { title: 'No Cap', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=PejQbGZraqg' },
+      { title: 'Lamhe', artist: 'Azooz', url: 'https://www.youtube.com/watch?v=lEi613gA8h8' },
     ],
     playlist: '',
   },

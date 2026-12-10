@@ -79,3 +79,26 @@
   .personal-interest-overview { flex-direction: column; align-items: stretch; }
   .personal-interest-overview > .poster-link, .personal-now .personal-interest-overview > .poster-link { width: 100%; flex-basis: auto; max-width: 360px; }
 }
+
+/* Home: equal-height cards. Lately: independent interests, profile and music. */
+.personal-home-hobbies { align-items: stretch; }
+.personal-home-hobbies > .personal-hobby { display: flex; flex-direction: column; min-width: 0; }
+.personal-home-hobbies .personal-music-groups { flex: 1; display: flex; align-items: center; }
+.personal-home-hobbies .personal-music-group { width: 100%; }
+.personal-home-hobbies .personal-music-compact .personal-list { margin: 0; }
+.personal-home-hobbies .personal-streak { margin-top: auto; padding-top: 10px; }
+.personal-outside { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.personal-outside .personal-interests { min-width: 0; }
+.personal-outside .personal-music-full { grid-column: 1 / -1; }
+.personal-music-full .personal-music-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 22px; }
+.personal-music-full .personal-music-group { min-width: 0; }
+.personal-music-full .personal-music-group h4 { font-size: 13px; font-weight: 600; margin: 4px 0 10px; }
+.personal-music-full .personal-song-list { margin: 0; }
+.personal-music-full .personal-song { min-height: 64px; }
+.personal-outside .personal-interest-overview { flex-direction: column; align-items: stretch; }
+.personal-outside .personal-interest-overview > .poster-link { width: 100%; max-width: 360px; flex: 0 0 auto; }
+@media (max-width: 550px) {
+  .personal-outside, .personal-music-full .personal-music-groups { grid-template-columns: minmax(0, 1fr); }
+  .personal-music-full .personal-music-groups { gap: 15px; }
+  .personal-home-hobbies .personal-streak { margin-top: 12px; padding-top: 0; }
+}
