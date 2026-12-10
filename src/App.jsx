@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
+import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, PersonalStatus, ProjectMedia, ProjectCaseStudy, ArticlePage } from './PersonalPages';
+import { projectPath, articlePath, publishedArticles as articles } from './personalContent';
+import './personal.css';
 
 function Icon({ name, size = 16, ...props }) {
   if (name === 'arrow') return <ExternalLinkIcon size={size} {...props}/>;
@@ -111,8 +114,8 @@ function OrganizationLogo({ name, initials, src, school = false }) {
 }
 
 function Toolbar({ theme, setTheme, openSearch }) {
-  return <nav className="toolbar" aria-label="Portfolio controls">
-    <button type="button" className="search-trigger" onClick={openSearch} aria-label="Search portfolio (Command K)">
+  return <nav className="toolbar" aria-label="Website controls">
+    <button type="button" className="search-trigger" onClick={openSearch} aria-label="Search website (Command K)">
       <Icon name="search" size={16}/><span>Search...</span><kbd>⌘ K</kbd>
     </button>
     <div className="toolbar-right">
@@ -124,14 +127,17 @@ function Toolbar({ theme, setTheme, openSearch }) {
 }
 
 const searchItems = [
-  { name: 'Overview', hint: 'Introduction and contact', url: '#overview' },
-  { name: 'About', hint: 'Background and interests', url: '#about' },
-  { name: 'Experience', hint: 'E-Sutra Technologies', url: '#experience' },
-  { name: 'Projects', hint: 'Selected work', url: '#projects' },
-  ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: `#${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` })),
-  { name: 'Education', hint: 'University of Texas at Arlington', url: '#education' },
-  { name: 'Stack', hint: 'Technologies I work with', url: '#stack' },
-  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '#contributions' },
+  { name: 'Home', hint: 'Introduction and featured work', url: '/' },
+  { name: 'Work', hint: 'Experience and projects', url: '/work' },
+  ...(articles.length ? [{ name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' }] : []),
+  { name: 'Lately', hint: 'Music, chess and current interests', url: '/lately' },
+  { name: 'About', hint: 'Background and education', url: '/about' },
+  { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
+  ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: projectPath(p) })),
+  ...articles.map(a => ({ name: a.title, hint: a.category, url: articlePath(a) })),
+  { name: 'Education', hint: 'University of Texas at Arlington', url: '/about#education' },
+  { name: 'Stack', hint: 'Technologies I work with', url: '/work#stack' },
+  { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '/work#contributions' },
   { name: 'View Resume', hint: 'Open PDF', url: profile.resume, external: true },
   { name: 'Email Me', hint: profile.email, url: `mailto:${profile.email}`, external: true },
 ];
@@ -146,10 +152,10 @@ function CommandPalette({ onClose }) {
     if (!item) return;
     onClose();
     if (item.external) window.open(item.url, item.url.startsWith('mailto:') ? '_self' : '_blank', 'noopener,noreferrer');
-    else { window.location.hash = item.url; }
+    else { window.location.assign(item.url); }
   }
   return <div className="dialog-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <div className="command-dialog" role="dialog" aria-modal="true" aria-label="Search portfolio">
+    <div className="command-dialog" role="dialog" aria-modal="true" aria-label="Search website">
       <div className="command-search"><Icon name="search" size={20}/><input ref={inputRef} value={query} onChange={e => {setQuery(e.target.value); setSelected(0);}} onKeyDown={e => {if(e.key === 'ArrowDown'){e.preventDefault();setSelected(v=>Math.min(v+1,filtered.length-1));}if(e.key === 'ArrowUp'){e.preventDefault();setSelected(v=>Math.max(0,v-1));}if(e.key === 'Enter') activate(filtered[selected]);if(e.key === 'Escape') onClose();}} placeholder="Search for a command..." aria-label="Search commands"/><button type="button" onClick={onClose} aria-label="Close search"><Icon name="close" size={17}/></button></div>
       <div className="command-results"><p className="command-label">Jump to</p>{filtered.length ? filtered.map((item, i) => <button type="button" key={item.name} className={`command-item ${i === selected ? 'selected' : ''}`} onMouseEnter={()=>setSelected(i)} onClick={()=>activate(item)}><Icon name={item.external ? 'arrow' : 'terminal'} size={16}/><span><strong>{item.name}</strong><small>{item.hint}</small></span><span className="command-action">↵</span></button>) : <p className="no-results">No matches found.</p>}</div>
       <div className="command-footer">Navigate with ↑ ↓ <span>↵ Select</span><span>Esc Close</span></div>
@@ -158,6 +164,12 @@ function CommandPalette({ onClose }) {
 }
 
 function App() {
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const path = pathname === '/now' ? '/lately' : pathname;
+  useEffect(() => {
+    const name = path === '/' ? '' : path.startsWith('/work/') ? projects.find(p => projectPath(p) === path)?.name : path.startsWith('/writing/') ? articles.find(a => articlePath(a) === path)?.title : path.slice(1);
+    document.title = name ? `${name.charAt(0).toUpperCase() + name.slice(1)} | ${profile.name}` : `${profile.name} — Personal website`;
+  }, [path]);
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('portfolio-theme') || 'light'; } catch { return 'light'; } });
   const [searchOpen, setSearchOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -176,23 +188,20 @@ function App() {
   return <div className="page-shell">
     <Toolbar theme={theme} setTheme={setTheme} openSearch={() => setSearchOpen(true)}/>
     <main>
-      <header className="intro" id="overview">
-        <div className="intro-copy"><p className="identity-label">Hello, I'm</p><h1>{profile.name}</h1><p className="tagline">{profile.tagline}</p><p className="identity-role">{profile.headline}</p></div>
-        <img className="avatar" src="/profile.jpg" loading="eager" decoding="async" fetchPriority="high" alt="Portrait of Soham Panchal" width="102" height="102" />
-      </header>
-
-      <Section title="Overview">
-        <div className="overview-card">
-          <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
-          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="phone" size={15}/><a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>{profile.phone}</a></div></div>
-        </div>
-      </Section>
-
-      <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
-
-      <Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section>
-
-      <Section title="Experience" id="experience">{experience.map(job => {
+      <SiteNavigation path={path}/>
+      {path === '/' ? <>
+        <header className="intro personal-intro" id="overview">
+<div className="intro-copy"><p className="identity-label">Hey, I'm</p><h1>{profile.name}</h1><p className="tagline">I build software, explore ideas, and enjoy figuring out how things work.</p><p className="identity-role">Computer Science · Mathematics Minor · UT Arlington</p><p className="personal-intro-detail">This is my little corner of the internet — a place for my work, things I've learned, and interests beyond code.</p></div>
+<img className="avatar" src="/profile.jpg" loading="eager" decoding="async" fetchPriority="high" alt="Portrait of Soham Panchal" width="102" height="102"/>
+</header>
+        <PersonalStatus/>
+        <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
+        <Section title="Selected work"><FeaturedWork projects={projects}/><a className="personal-more" href="/work">All work <Icon name="arrow" size={13}/></a></Section>
+        {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
+        <Section title="Lately"><NowPreview/><a className="personal-more" href="/lately">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
+      </> : path === '/work' ? <>
+        <PageHeading title="Work" description="Things I've built, problems I've worked on, and what I've learned along the way."/>
+        <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);
         const panelId = 'experience-' + job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         return <article className="entry" key={job.company}>
@@ -208,8 +217,7 @@ function App() {
           </div>
         </article>;
       })}</Section>
-
-      <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{visibleProjects.map((project, i) => {
+        <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{visibleProjects.map((project, i) => {
         const expanded = expandedProjects.has(project.name);
         const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         return <article className="entry project-entry" id={slug} key={project.name}>
@@ -219,9 +227,9 @@ function App() {
               <span className="project-header-right"><span className="project-index">0{i+1} / 0{projects.length}</span><Icon className={`expand-chevron ${expanded ? 'is-expanded' : ''}`} name="chevron" size={17}/></span>
             </button>
           </div>
-          <p className="project-description project-summary">{project.description}</p>
+          <ProjectMedia project={project}/><p className="project-description project-summary">{project.description}</p>
           <dl className="project-highlights" aria-label="Engineering highlights">{project.highlights.map(highlight => <div className="project-highlight" key={highlight.value}><dt>{highlight.value}</dt><dd>{highlight.label}</dd></div>)}</dl>
-          <div className="project-links project-visible-links">
+          <div className="project-links project-visible-links"><a href={projectPath(project)}>Case study <Icon name="arrow" size={12}/></a>
             {project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> GitHub <Icon name="arrow" size={12}/></ExternalLink>}
             {project.demo && <ExternalLink href={project.demo}><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink>}
             {project.walkthrough && <ExternalLink href={project.walkthrough.url}><Icon name="demo" size={14}/> {project.walkthrough.label} <Icon name="arrow" size={12}/></ExternalLink>}
@@ -233,14 +241,20 @@ function App() {
           </div>
         </article>;
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
-
-      <Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section>
-
-      <Section title="Stack" id="stack"><TechnologyStack/></Section>
-
-      <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
-
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+        <Section title="Stack" id="stack"><TechnologyStack/></Section>
+        <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
+      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
+      : path === '/lately' ? <><PageHeading title="Lately" description="A snapshot of what I'm interested in these days."/><NowPage/></>
+      : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
+        <div className="overview-card">
+          <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
+          <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div><div><Icon name="phone" size={15}/><a href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}>{profile.phone}</a></div></div>
+        </div>
+      </Section><Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section><Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section><Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section></>
+      : path.startsWith('/work/') && projects.some(p => projectPath(p) === path) ? <ProjectCaseStudy project={projects.find(p => projectPath(p) === path)}/>
+      : path.startsWith('/writing/') && articles.some(a => articlePath(a) === path) ? <ArticlePage article={articles.find(a => articlePath(a) === path)}/>
+      : <PageHeading title="Page not found" description="This page doesn't exist."><a className="personal-more" href="/">Back home</a></PageHeading>}
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p><p className="footer-note">Not affiliated with Chess.com.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;
