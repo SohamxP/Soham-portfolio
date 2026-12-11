@@ -254,7 +254,7 @@ function App() {
       : path.startsWith('/work/') && projects.some(p => projectPath(p) === path) ? <ProjectCaseStudy project={projects.find(p => projectPath(p) === path)}/>
       : path.startsWith('/writing/') && articles.some(a => articlePath(a) === path) ? <ArticlePage article={articles.find(a => articlePath(a) === path)}/>
       : <PageHeading title="Page not found" description="This page doesn't exist."><a className="personal-more" href="/">Back home</a></PageHeading>}
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p><p className="footer-note">Not affiliated with Chess.com.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;

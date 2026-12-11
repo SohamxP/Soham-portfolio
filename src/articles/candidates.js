@@ -79,35 +79,14 @@ export const candidatesArticle = {
       ]
     },
     {
-      "title": "40 ki watching",
+      "title": "The people behind Indian chess",
       "paragraphs": [
         "I don't think I would be following chess as closely as I do today if it weren't for Samay Raina and ChessBase India.",
-        "During lockdown, chess became a form of entertainment in a way I hadn't experienced before. Watching Samay, Biswa Kalyan Rath, Tanmay Bhat, Anirban Dasgupta, Joel D'Souza and others play chess made the game much more approachable.",
-        "Chess had always carried a certain intimidation factor. People associated it with intelligence, complicated calculations and an extraordinary amount of knowledge. Samay managed to take much of that intimidation away.",
-        "You could hang a queen, get checkmated in ten moves, laugh about it and play another game. You didn't have to be particularly good at chess to enjoy it.",
-        "I went back and found Samay's first chess stream. At around [2:10](https://www.youtube.com/watch?v=oufJKZur8qM&t=130s), he says:",
-        "\"40 ki watching is great for chess.\"",
-        "Later, at around [19:20](https://www.youtube.com/watch?v=oufJKZur8qM&t=1160s), when Tanmay Bhat's name comes up, he says:",
-        "\"Tanmay Bhat toh bohot he bada naam le liya aapne. Banenge ham Samay Raina.\"",
-        "Looking at how far he's come since that stream, I find those two clips particularly amusing.",
-        "But beyond Samay's individual success, it's fascinating to see what those streams did for Indian chess. People who might never have watched a classical chess game were suddenly following grandmasters, discussing openings and staying up late for tournaments."
-      ],
-      "media": {
-        "video": "oufJKZur8qM",
-        "caption": "Samay Raina's first chess stream — the original video.",
-        "credit": "Samay Raina · YouTube",
-        "source": "https://www.youtube.com/live/oufJKZur8qM"
-      }
-    },
-    {
-      "title": "The people behind it all",
-      "paragraphs": [
-        "I cannot talk about the growth of Indian chess without talking about Sagar Shah and Amruta Mokal.",
-        "Sagar is an International Master who himself aspired to become a grandmaster. Instead, much of his time and energy went into building ChessBase India with Amruta.",
-        "From covering tournaments and creating educational content to supporting emerging talents, their contribution extends well beyond making YouTube videos.",
-        "One of the biggest advantages the documentary has is its archival footage. There are interviews with these players when they were children, conversations after disappointing tournaments and recordings from events that, at the time, might not have seemed particularly significant.",
-        "Nobody knew how important some of those recordings would become.",
-        "I'm glad someone was there with a camera."
+        "During lockdown, watching Samay, Biswa Kalyan Rath, Tanmay Bhat, Anirban Dasgupta, Joel D'Souza and others play chess made the game much more approachable. Chess had always carried a certain intimidation factor. Samay managed to take much of that away. You could hang a queen, get checkmated in ten moves, laugh about it and play another game. You didn't have to be particularly good at chess to enjoy it.",
+        "People who might never have watched a classical game were suddenly following grandmasters, discussing openings and staying up late for tournaments.",
+        "Sagar Shah and Amruta Mokal played a different but equally important role. Sagar is an International Master who himself aspired to become a grandmaster. Instead, much of his time and energy went into building ChessBase India with Amruta. From covering tournaments and creating educational content to supporting young talents, their contribution extends well beyond making YouTube videos.",
+        "One of the biggest advantages CANDIDATES has is the archival footage. There are interviews with these players when they were children, conversations after disappointing tournaments and recordings from events that, at the time, might not have seemed particularly significant.",
+        "Nobody knew how important some of those recordings would become. I'm glad someone was there with a camera."
       ]
     },
     {
