@@ -5,7 +5,7 @@ export const candidatesArticle = {
   "summary": "Reflections on CANDIDATES and the journey of a generation I've followed.",
   "category": "Chess & Culture",
   "date": "2026-12-10",
-  "draft": true,
+  "draft": false,
   "cover": {
     "video": "gvbvdha-0qk",
     "caption": "CANDIDATES: India's Chess Story — extended preview.",

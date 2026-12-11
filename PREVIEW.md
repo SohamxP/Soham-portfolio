@@ -45,4 +45,4 @@ No colophon, music tracking API or new dependencies. Review locally and run the 
 
 ## Local article preview
 
-The first article is in `src/articles/candidates.js`. It has `draft: true`, so `npm run dev` exposes Writing, its Home card, and `/writing/rise-of-indian-chess` only on the development server. A production build omits the article from routes, listings and search. After approval, set `draft: false` and merge to publish. The article uses credited Wikimedia Commons photographs and click-to-play YouTube embeds. Images and videos are remote; captions and links remain accessible if loading fails.
+The first article is in `src/articles/candidates.js`. It has `draft: false` after local review and will appear on Home, Writing, and `/writing/rise-of-indian-chess` when this release is merged and deployed. Future articles with `draft: true` remain visible only in Vite development mode. The article uses credited Wikimedia Commons photographs and click-to-play YouTube embeds. Images and videos are remote; captions and links remain accessible if loading fails.
