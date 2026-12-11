@@ -1,3 +1,5 @@
+import { candidatesArticle } from './articles/candidates';
+
 export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const projectPath = p => '/work/' + slug(p.name);
 export const articlePath = a => '/writing/' + a.slug;
@@ -48,11 +50,10 @@ export const personal = {
   },
 };
 
-// Add your own articles here when ready. Writing stays hidden until an
-// article has draft: false and a nonempty title, summary, slug and sections.
-export const articles = [];
+// Drafts can be reviewed on localhost, but never enter production listings.
+export const articles = [candidatesArticle];
 export const publishedArticles = articles.filter(a =>
-  a.draft === false && a.title && a.summary && a.slug &&
+  (a.draft === false || (import.meta.env.DEV && a.draft === true)) && a.title && a.summary && a.slug &&
   Array.isArray(a.sections) && a.sections.length > 0
 );
 export const caseDetails = {

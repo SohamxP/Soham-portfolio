@@ -20,11 +20,18 @@ export function PageHeading({title, description, children}) {
 export function FeaturedWork({projects}) {
   return <div className="personal-list">{projects.slice(0,2).map(p => <article className="personal-list-item" key={p.name}><h3><a href={projectPath(p)}>{p.name} <span aria-hidden="true">↗</span></a></h3><p>{p.description}</p><p className="personal-meta">{p.tags.slice(0,3).join(' · ')}</p></article>)}</div>;
 }
+function readingMinutes(article) {
+  const words=article.sections.flatMap(s=>s.paragraphs).join(' ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words/220));
+}
+function ArticleMeta({article}) {
+  return <p className="personal-meta article-meta">{article.category}{article.date && <> · <time dateTime={article.date}>{noteDate(article.date)}</time></>} · {readingMinutes(article)} min read{article.draft && ' · Local draft'}</p>;
+}
 export function WritingList({limit}) {
   const [category,setCategory]=useState('All');
   const categories=['All',...new Set(articles.map(a=>a.category))];
-  const visible=articles.filter(a=>category==='All'||a.category===category).slice(0,limit);
-  return <>{!limit && <div className="personal-filters" aria-label="Filter articles">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>}<div className="personal-list">{visible.map(a=><article className="personal-list-item" key={a.slug}><p className="personal-meta">{a.category}{a.draft?' · Preview draft':''}</p><h3><a href={articlePath(a)}>{a.title} <span aria-hidden="true">↗</span></a></h3><p>{a.summary}</p></article>)}</div></>;
+  const visible=articles.filter(a=>category==='All'||a.category===category).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,limit);
+  return <>{!limit && categories.length>2 && <div className="personal-filters" aria-label="Filter articles">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>}<div className="personal-list">{visible.map(a=><article className="personal-list-item writing-list-item" key={a.slug}><ArticleMeta article={a}/><h3><a href={articlePath(a)}>{a.title} <span aria-hidden="true">↗</span></a></h3><p>{a.summary}</p></article>)}</div></>;
 }
 export function ProjectMedia({project, compact=false}) {
   const images=screenshots[slug(project.name)]||[];
@@ -36,8 +43,37 @@ export function ProjectCaseStudy({project}) {
   const related=articles.filter(a=>a.project===slug(project.name));
   return <article className="personal-article"><a className="personal-back" href="/work">← All work</a><PageHeading title={project.name} description={project.subtitle}/><p className="personal-meta">{project.period}</p><p>{project.description}</p><div className="project-links">{project.github&&<Out href={project.github}>Source code</Out>}{project.demo&&<Out href={project.demo}>Live demo</Out>}{project.walkthrough&&<Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}</div><ProjectMedia project={project}/><h2>How it works</h2><p>{detail?.architecture}</p><h2>Engineering decisions</h2><ul className="detail-list">{project.points.map(p=><li key={p}>{p}</li>)}</ul><h2>Results and evidence</h2><dl className="project-highlights">{project.highlights.map(h=><div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>)}</dl><div className="project-links">{project.technicalLinks.map(l=><Out key={l.url} href={l.url}>{l.label}</Out>)}</div><h2>Limitations</h2><p>{detail?.limitation}</p><h2>Technology</h2><div className="tags">{project.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div>{related.length>0&&<><h2>Related writing</h2><div className="personal-list">{related.map(a=><div className="personal-list-item" key={a.slug}><a href={articlePath(a)}>{a.title} ↗</a></div>)}</div></>}</article>;
 }
+// Limited inline formatting for authored text; no raw HTML injection.
+function ArticleText({value}) {
+  const parts=value.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*[^*]+\*)/g);
+  return parts.map((part,index)=>{
+    const link=part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if(link) return <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
+    if(part.startsWith('*')&&part.endsWith('*')&&part.length>2) return <em key={index}>{part.slice(1,-1)}</em>;
+    return part;
+  });
+}
+function ArticleFigure({media}) {
+  const [failed,setFailed]=useState(false);
+  const [playing,setPlaying]=useState(false);
+  if(!media) return null;
+  return <figure className="article-figure">
+    {media.video ? <div className="article-video">{playing ?
+      <iframe title={media.caption} src={'https://www.youtube-nocookie.com/embed/'+media.video+'?autoplay=1'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> :
+      <button className="article-video-play" type="button" aria-label={'Play '+media.caption} onClick={()=>setPlaying(true)}>{!failed && <img src={'https://i.ytimg.com/vi/'+media.video+'/hqdefault.jpg'} alt="" loading="lazy" onError={()=>setFailed(true)}/>}<span className="article-play-label">▶ Play video</span></button>}
+    </div> : !failed && <a href={media.source} target="_blank" rel="noopener noreferrer"><img className="article-photo" src={media.src} alt={media.alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/></a>}
+    <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.license && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">{media.license}</a> · Resized, uncropped</>}</span></figcaption>
+  </figure>;
+}
 export function ArticlePage({article}) {
-  return <article className="personal-article"><a className="personal-back" href="/writing">← All writing</a><PageHeading title={article.title} description={article.summary}/><p className="personal-meta">{article.category}{article.draft?' · Preview draft — review before publishing':''}</p>{article.sections.map(s=><section key={s.title}><h2>{s.title}</h2>{s.paragraphs.map(p=><p key={p}>{p}</p>)}{s.code&&<pre><code>{s.code}</code></pre>}</section>)}{article.project && <><h2>Related project</h2><a className="personal-more" href={'/work/'+article.project}>Read the case study ↗</a></>}</article>;
+  return <article className="personal-article writing-article">
+    <a className="personal-back" href="/writing">← All writing</a>
+    <header className="writing-header"><ArticleMeta article={article}/><h1>{article.title}</h1><p className="writing-subtitle">{article.summary}</p></header>
+    {article.cover && <ArticleFigure media={article.cover}/>}
+    {article.sections.map((s,index)=><section className="writing-section" key={s.title||index}>{s.title && <h2>{s.title}</h2>}{s.paragraphs.map((paragraph,i)=><p key={i}><ArticleText value={paragraph}/></p>)}{s.media && <ArticleFigure media={s.media}/>}{s.code&&<pre><code>{s.code}</code></pre>}</section>)}
+    {article.project && <><h2>Related project</h2><a className="personal-more" href={'/work/'+article.project}>Read the case study ↗</a></>}
+    <footer className="writing-end"><a className="personal-back" href="/writing">← All writing</a></footer>
+  </article>;
 }
 // A video thumbnail uses the publisher's original artwork, not a generated cover.
 function youtubeThumbnail(url) {

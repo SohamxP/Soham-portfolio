@@ -129,7 +129,7 @@ function Toolbar({ theme, setTheme, openSearch }) {
 const searchItems = [
   { name: 'Home', hint: 'Introduction and featured work', url: '/' },
   { name: 'Work', hint: 'Experience and projects', url: '/work' },
-  ...(articles.length ? [{ name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' }] : []),
+  ...(articles.length ? [{ name: 'Writing', hint: 'Articles on chess, engineering and other interests', url: '/writing' }] : []),
   { name: 'Lately', hint: 'Music, chess and current interests', url: '/lately' },
   { name: 'About', hint: 'Background and education', url: '/about' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
@@ -243,7 +243,7 @@ function App() {
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
         <Section title="Stack" id="stack"><TechnologyStack/></Section>
         <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
-      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
+      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on things I find interesting, in and outside of code."/><WritingList/></>
       : path === '/lately' ? <><PageHeading title="Lately" description="A snapshot of what I'm interested in these days."/><NowPage/></>
       : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
         <div className="overview-card">

@@ -137,3 +137,27 @@
 .personal-archive-track > .personal-meta { margin: 5px 0 0; }
 @media(max-width:550px) { .personal-status { margin-top: -15px; } .personal-record-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } }
 @media(max-width:320px) { .personal-record-grid { grid-template-columns: minmax(0,1fr); } }
+
+/* Long-form writing: calm reading width, accessible links, and restrained media. */
+.writing-article { max-width: 650px; margin: 0 auto; }
+.writing-header { margin-bottom: 26px; }
+.writing-header h1 { font-size: clamp(28px,5vw,38px); font-weight: 650; letter-spacing: -1px; line-height: 1.18; margin: 11px 0 12px; }
+.writing-header .writing-subtitle { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0; }
+.writing-article .article-meta { font-size: 12px; line-height: 1.6; margin: 0; }
+.writing-article .writing-section > p { font-size: 15px; line-height: 1.85; margin: 0 0 17px; overflow-wrap: break-word; }
+.writing-article .writing-section > h2 { font-size: 21px; line-height: 1.4; font-weight: 650; letter-spacing: -.3px; margin: 37px 0 16px; }
+.writing-section > p a, .article-figure figcaption a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.writing-section > p a:hover, .article-figure figcaption a:hover { text-decoration-color: var(--foreground); }
+.article-figure { margin: 26px 0 30px; }
+.article-figure .article-photo { display: block; width: 100%; max-height: 510px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: var(--soft); }
+.article-figure figcaption { font-size: 11px; line-height: 1.65; color: var(--muted); margin-top: 8px; }
+.article-figure figcaption span { display: block; }
+.article-video { aspect-ratio: 16 / 9; width: 100%; border: 1px solid var(--border); background: var(--soft); border-radius: 8px; overflow: hidden; position: relative; }
+.article-video iframe { display: block; border: 0; width: 100%; height: 100%; }
+.article-video-play { position: relative; display: block; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; color: #fff; }
+.article-video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.article-play-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); white-space: nowrap; padding: 10px 15px; border-radius: 6px; background: #171717e6; color: #fff; font-size: 13px; }
+.article-video-play:focus-visible { outline: 3px solid var(--foreground); outline-offset: -4px; }
+.writing-end { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 34px; }
+.writing-list-item .article-meta { margin: 0 0 8px; }
+@media (max-width:550px) { .writing-article .writing-section > p { font-size: 14.5px; line-height: 1.8; } .writing-article .writing-section > h2 { font-size: 19px; margin-top: 30px; } .writing-header h1 { letter-spacing: -.6px; } }
