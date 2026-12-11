@@ -144,7 +144,7 @@
 .writing-header h1 { font-size: clamp(28px,5vw,38px); font-weight: 650; letter-spacing: -1px; line-height: 1.18; margin: 11px 0 12px; }
 .writing-header .writing-subtitle { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0; }
 .writing-article .article-meta { font-size: 12px; line-height: 1.6; margin: 0; }
-.writing-article .writing-section > p { font-size: 15px; line-height: 1.85; margin: 0 0 17px; overflow-wrap: break-word; }
+.writing-article .writing-section > p { font-size: 15px; line-height: 1.8; margin: 0 0 14px; overflow-wrap: break-word; }
 .writing-article .writing-section > h2 { font-size: 21px; line-height: 1.4; font-weight: 650; letter-spacing: -.3px; margin: 37px 0 16px; }
 .writing-section > p a, .article-figure figcaption a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
 .writing-section > p a:hover, .article-figure figcaption a:hover { text-decoration-color: var(--foreground); }
