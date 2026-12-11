@@ -62,7 +62,7 @@ function ArticleFigure({media}) {
       <iframe title={media.caption} src={'https://www.youtube-nocookie.com/embed/'+media.video+'?autoplay=1'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> :
       <button className="article-video-play" type="button" aria-label={'Play '+media.caption} onClick={()=>setPlaying(true)}>{!failed && <img src={'https://i.ytimg.com/vi/'+media.video+'/hqdefault.jpg'} alt="" loading="lazy" onError={()=>setFailed(true)}/>}<span className="article-play-label">▶ Play video</span></button>}
     </div> : !failed && <a href={media.source} target="_blank" rel="noopener noreferrer"><img className="article-photo" src={media.src} alt={media.alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/></a>}
-    <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.license && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">{media.license}</a></>}</span></figcaption>
+    <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.licenseUrl && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">License</a></>}</span></figcaption>
   </figure>;
 }
 export function ArticlePage({article}) {

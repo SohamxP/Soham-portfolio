@@ -2,7 +2,7 @@
 export const candidatesArticle = {
   "slug": "rise-of-indian-chess",
   "title": "The Rise of Indian Chess, Through a Fan's Eyes",
-  "summary": "Reflections on CANDIDATES and the journey of a generation I've followed since lockdown.",
+  "summary": "Reflections on CANDIDATES and the journey of a generation I've followed since the pandemic.",
   "category": "Chess & Culture",
   "date": "2026-12-10",
   "draft": true,
@@ -17,7 +17,7 @@ export const candidatesArticle = {
       "title": "",
       "paragraphs": [
         "There's something different about watching a documentary when you already know how the story ends. You know who wins, who loses, and what eventually becomes of the people on screen. Yet, somehow, you find yourself rooting for them all over again. Watching *CANDIDATES: India's Chess Story* was that experience for me.",
-        "Having followed Indian chess since lockdown, I followed every tournament featured in the six-part documentary as it happened. I remember the excitement, the disappointments and the hours spent watching ChessBase India streams. What I didn't know was everything that was happening away from the board."
+        "Having followed Indian chess since the pandemic, I followed every tournament featured in the six-part documentary as it happened. I remember the excitement, the disappointments and the hours spent watching ChessBase India streams. What I didn't know was everything that was happening away from the board."
       ]
     },
     {
@@ -65,7 +65,7 @@ export const candidatesArticle = {
       "title": "The people behind Indian chess",
       "paragraphs": [
         "I don't think I would be following chess as closely as I do today if it weren't for Samay Raina and ChessBase India.",
-        "During lockdown, watching Samay, Biswa Kalyan Rath, Tanmay Bhat, Anirban Dasgupta, Joel D'Souza and others play chess made the game much more approachable. Chess had always carried a certain intimidation factor. Samay managed to take much of that away. You could hang a queen, get checkmated in ten moves, laugh about it and play another game. You didn't have to be particularly good at chess to enjoy it. People who might never have watched a classical game were suddenly following grandmasters, discussing openings and staying up late for tournaments.",
+        "During the pandemic, watching Samay, Biswa Kalyan Rath, Tanmay Bhat, Anirban Dasgupta, Joel D'Souza and others play chess made the game much more approachable. Chess had always carried a certain intimidation factor. Samay managed to take much of that away. You could hang a queen, get checkmated in ten moves, laugh about it and play another game. You didn't have to be particularly good at chess to enjoy it. People who might never have watched a classical game were suddenly following grandmasters, discussing openings and staying up late for tournaments.",
         "Sagar Shah and Amruta Mokal played a different but equally important role. Sagar is an International Master who himself aspired to become a grandmaster. Instead, much of his time and energy went into building ChessBase India with Amruta. From covering tournaments and creating educational content to supporting young talents, their contribution extends well beyond making YouTube videos.",
         "One of the biggest advantages CANDIDATES has is the archival footage. There are interviews with these players when they were children, conversations after disappointing tournaments and recordings from events that, at the time, might not have seemed particularly significant. Nobody knew how important some of those recordings would become. I'm glad someone was there with a camera."
       ]
