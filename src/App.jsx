@@ -129,7 +129,7 @@ function Toolbar({ theme, setTheme, openSearch }) {
 const searchItems = [
   { name: 'Home', hint: 'Introduction and featured work', url: '/' },
   { name: 'Work', hint: 'Experience and projects', url: '/work' },
-  ...(articles.length ? [{ name: 'Writing', hint: 'Articles and engineering notes', url: '/writing' }] : []),
+  ...(articles.length ? [{ name: 'Writing', hint: 'Articles on chess, engineering and other interests', url: '/writing' }] : []),
   { name: 'Lately', hint: 'Music, chess and current interests', url: '/lately' },
   { name: 'About', hint: 'Background and education', url: '/about' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
@@ -243,7 +243,7 @@ function App() {
       })}</div>{projects.length > 2 && <button type="button" className="show-more" onClick={() => setShowAllProjects(s => !s)}>{showAllProjects ? 'Show fewer projects' : 'Show all ' + projects.length + ' projects'}<Icon name="chevron" size={16} style={{ transform: showAllProjects ? 'rotate(180deg)' : 'none' }}/></button>}</Section>
         <Section title="Stack" id="stack"><TechnologyStack/></Section>
         <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
-      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on engineering, experiences, and ideas worth exploring."/><WritingList/></>
+      </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on things I find interesting, in and outside of code."/><WritingList/></>
       : path === '/lately' ? <><PageHeading title="Lately" description="A snapshot of what I'm interested in these days."/><NowPage/></>
       : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
         <div className="overview-card">
@@ -254,7 +254,7 @@ function App() {
       : path.startsWith('/work/') && projects.some(p => projectPath(p) === path) ? <ProjectCaseStudy project={projects.find(p => projectPath(p) === path)}/>
       : path.startsWith('/writing/') && articles.some(a => articlePath(a) === path) ? <ArticlePage article={articles.find(a => articlePath(a) === path)}/>
       : <PageHeading title="Page not found" description="This page doesn't exist."><a className="personal-more" href="/">Back home</a></PageHeading>}
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p><p className="footer-note">Not affiliated with Chess.com.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;

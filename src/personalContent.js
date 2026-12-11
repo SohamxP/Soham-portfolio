@@ -1,3 +1,5 @@
+import { candidatesArticle } from './articles/candidates';
+
 export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const projectPath = p => '/work/' + slug(p.name);
 export const articlePath = a => '/writing/' + a.slug;
@@ -43,16 +45,18 @@ export const personal = {
       { title: 'BUZZ', artist: 'Seedhe Maut x KR$NA', url: 'https://www.youtube.com/watch?v=EtRDi6HhCfg' },
       { title: 'Maina', artist: 'Seedhe Maut x Sez on the Beat', url: 'https://www.youtube.com/watch?v=k-6ZDSIMEtY' },
       { title: 'No Losses', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=ed9Ustk2g6w' },
+      { title: 'Inaam', artist: 'Jasleen Royal x Badshah', url: 'https://www.youtube.com/watch?v=-tbgigaf0hM' },
+      { title: 'Zaalim', artist: 'OG Tehran', url: 'https://www.youtube.com/watch?v=doq3q8symSI' },
+      { title: 'Rakhlo Tum Chupaake', artist: 'Arpit Bala & Adil', url: 'https://www.youtube.com/watch?v=slN2QlYr_-c' },
     ],
     playlist: '',
   },
 };
 
-// Add your own articles here when ready. Writing stays hidden until an
-// article has draft: false and a nonempty title, summary, slug and sections.
-export const articles = [];
+// Drafts can be reviewed on localhost, but never enter production listings.
+export const articles = [candidatesArticle];
 export const publishedArticles = articles.filter(a =>
-  a.draft === false && a.title && a.summary && a.slug &&
+  (a.draft === false || (import.meta.env.DEV && a.draft === true)) && a.title && a.summary && a.slug &&
   Array.isArray(a.sections) && a.sections.length > 0
 );
 export const caseDetails = {
