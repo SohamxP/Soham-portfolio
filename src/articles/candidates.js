@@ -2,7 +2,7 @@
 export const candidatesArticle = {
   "slug": "rise-of-indian-chess",
   "title": "The Rise of Indian Chess, Through a Fan's Eyes",
-  "summary": "Reflections on CANDIDATES and the journey of a generation I've followed since the pandemic.",
+  "summary": "Reflections on CANDIDATES and the journey of a generation I've followed.",
   "category": "Chess & Culture",
   "date": "2026-12-10",
   "draft": true,
