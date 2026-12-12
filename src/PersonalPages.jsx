@@ -45,7 +45,7 @@ export function WritingList({limit}) {
 export function ProjectMedia({project, compact=false}) {
   const images=screenshots[slug(project.name)]||[];
   if (!images.length) return null;
-  return <div className={'personal-gallery'+(compact?' compact':'')}>{(compact?images.slice(0,1):images).map(img=><figure key={img.src}><a href={img.src} target="_blank" rel="noopener noreferrer"><img src={img.src} alt={img.alt} loading="lazy" decoding="async"/></a><figcaption>{img.alt}</figcaption></figure>)}</div>;
+  return <div className={'personal-gallery'+(compact?' compact':'')}>{(compact?images.slice(0,1):images).map(img=><figure key={img.src}><a href={img.src} target="_blank" rel="noopener noreferrer"><img src={img.src} width={img.width} height={img.height} alt={img.alt} loading="lazy" decoding="async"/></a><figcaption>{img.alt}</figcaption></figure>)}</div>;
 }
 function Measurements({rows}) {
   return <>
@@ -74,10 +74,6 @@ export function ProjectCaseStudy({project}) {
   const detail=caseDetails[slug(project.name)];
   const related=articles.filter(a=>a.project===slug(project.name));
   return <article className="personal-article"><a className="personal-back" href="/work">← All work</a><PageHeading title={project.name} description={project.subtitle}/><p className="personal-meta">{project.period}</p><p>{project.description}</p><div className="project-links">{project.github&&<Out href={project.github}>Source code</Out>}{project.demo&&<Out href={project.demo}>Live demo</Out>}{project.walkthrough&&<Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}</div><ProjectMedia project={project}/><h2>How it works</h2><p>{detail?.architecture}</p>
-    {detail?.flow && <figure className="request-flow">
-      <ol>{detail.flow.map(step => <li key={step}>{step}</li>)}</ol>
-      <figcaption>The scheduler checks a shared LRU prefix cache before prefill. Prometheus tracks queue depth, cache hits and token timings.</figcaption>
-    </figure>}
     {detail?.reasoning && <p>{detail.reasoning}</p>}
     <h2>Engineering decisions</h2><ul className="detail-list">{project.points.map(p=><li key={p}>{p}</li>)}</ul><h2>Results and evidence</h2><dl className="project-highlights">{project.highlights.map(h=><div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>)}</dl>
     {detail?.benchmarks && <Measurements rows={detail.benchmarks}/>}
@@ -253,7 +249,7 @@ export function NowPreview() {
 }
 export function NowPage() {
   return <div className="personal-now">
-    <section className="section"><h2 className="section-title">Building</h2><p>Reworking this website into a more personal space for projects, writing and interests.</p></section>
+    <section className="section"><h2 className="section-title">Building</h2><p>I’ve been building a <a className="building-link" href="/work/llm-inference-engine">local inference engine</a> on my laptop. One question I keep coming back to is how to let a short prompt jump into a batch without slowing down a response that’s already streaming.</p></section>
     <section className="section"><h2 className="section-title">Outside of code</h2>
       <div className="personal-outside">
         <Interests/>

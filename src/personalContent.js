@@ -38,6 +38,8 @@ export const personal = {
     // Add a new current track first; set archivedAt on an old one to preserve it.
     // The thumbnail is derived from the YouTube URL automatically.
     tracks: [
+      { title: 'RED', artist: 'Seedhe Maut', url: 'https://www.youtube.com/watch?v=XCIYHCXQoxQ' },
+      { title: 'SAJKE', artist: 'Panther & Iqlipse Nova', url: 'https://www.youtube.com/watch?v=Kp566yjPL3Y' },
       { title: 'BURE DIN', artist: 'Seedhe Maut ft. Mick Jenkins', url: 'https://www.youtube.com/watch?v=YlGTkStN5dw' },
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },
     ],
@@ -67,7 +69,6 @@ export const publishedArticles = articles.filter(a =>
 export const caseDetails = {
   'llm-inference-engine': {
     architecture: 'How can one model handle several prompts without making every short request wait for the longest one? Transformers provides the tokenizer, pretrained weights, attention and KV tensors. I wrote the decoding loop, queue, batching and cancellation logic, and the FastAPI streaming interface.',
-    flow: ['HTTP request', 'Validate and tokenize', 'FIFO queue · 16 waiting', 'Scheduler · 4 active', 'Model prefill and decode', 'Stream tokens'],
     measurement: 'Throughput peaked at four requests in my loopback HTTP test. With eight requests, half had to wait. Median throughput fell from 613 to 448 tokens/s and p95 time to first token rose from 20 to 475 ms across ten bursts per setting.',
     benchmarks: [
       ['cache', 'KV cache off → on', '730.40 ms', '159.26 ms', '10 paired runs · 192 in, 32 out'],
@@ -78,18 +79,26 @@ export const caseDetails = {
     limitation: 'One process serves one dense GPT-2 model with a 1,024-token context. A full queue returns HTTP 503. The prefix cache is shared across clients, and the server has no authentication or per-client rate limits. I keep it local.',
     next: 'I’d measure the gaps between streamed tokens when long prompts arrive, then test whether splitting prefill into smaller chunks helps.',
   },
-  plysense: { next: "Compare deeper searches on a wider set of positions.", reasoning: "I wrote the Java engine to experiment with search. For reviewing mistakes I wanted an independent evaluator, so Stockfish runs in the browser.", architecture: 'React / TypeScript interface → Spring Boot API → custom Java search engine. Browser-local Stockfish WebAssembly, Web Workers and IndexedDB support analysis and practice.', limitation: 'The search benchmark covers three positions at depth 2. It does not establish deeper-search performance or an increase in player rating. Browser-local analysis is not cross-device synchronization.' },
-  campusai: { next: "Expand the labeled query set and evaluate whether answers cite the right passages.", reasoning: "Scoring fewer candidates saves time, but a relevant passage dropped before reranking cannot be recovered.", architecture: 'Document ingestion → embeddings → PostgreSQL / pgvector hybrid retrieval → reciprocal rank fusion → cross-encoder reranking → streamed LLM response.', limitation: 'The retrieval evaluation is limited to 24 labeled queries. The recorded CI and controlled reliability checks do not establish production capacity or answer quality on all documents.' },
-  'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "If one guest books June 3–6 and another asks for June 5–7, both requests might initially see an empty room. The overlap check and reservation write belong in one serializable transaction.", architecture: 'React Native client → Express REST API → service and repository layers → Prisma / PostgreSQL. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
-  ridewise: { next: "Compare prediction errors by neighborhood and time of day.", reasoning: "I held out later rides so the model had to predict future trips using earlier data. A random split would mix those time periods.", architecture: 'Android client → FastAPI service → provider-specific XGBoost models, historical trip features and route/traffic data.', limitation: 'Predictions are historical NYC fare estimates, not live Uber or Lyft quotes. Outside the NYC model coverage, routing is available without fare prediction.' },
+  plysense: { next: "Compare deeper searches on a wider set of positions.", reasoning: "I wrote the Java engine to experiment with search. For reviewing mistakes I wanted an independent evaluator, so Stockfish runs in the browser.", architecture: 'The React board sends moves to a Spring Boot API backed by my Java search engine. Browser-local Stockfish WebAssembly, Web Workers and IndexedDB support analysis and practice.', limitation: 'The search benchmark covers three positions at depth 2. It does not establish deeper-search performance or an increase in player rating. Browser-local analysis is not cross-device synchronization.' },
+  campusai: { next: "Expand the labeled query set and evaluate whether answers cite the right passages.", reasoning: "Scoring fewer candidates saves time, but a relevant passage dropped before reranking cannot be recovered.", architecture: 'CampusAI indexes course PDFs in PostgreSQL with pgvector. It combines keyword and vector search results, reranks the most promising passages and streams an answer with sources.', limitation: 'The retrieval evaluation is limited to 24 labeled queries. The recorded CI and controlled reliability checks do not establish production capacity or answer quality on all documents.' },
+  'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "If one guest books June 3–6 and another asks for June 5–7, both requests might initially see an empty room. The overlap check and reservation write belong in one serializable transaction.", architecture: 'The React Native app calls an Express API that manages bookings in PostgreSQL through Prisma. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
+  ridewise: { next: "Compare prediction errors by neighborhood and time of day.", reasoning: "I held out later rides so the model had to predict future trips using earlier data. A random split would mix those time periods.", architecture: 'The Android app sends a route to a FastAPI service. Separate XGBoost models estimate fares for each provider using historical trips and route data.', limitation: 'Predictions are historical NYC fare estimates, not live Uber or Lyft quotes. Outside the NYC model coverage, routing is available without fare prediction.' },
 };
 export const screenshots = {
+  plysense: [
+    { src: '/plysense-review.png', width: 1440, height: 1280, alt: 'PlySense reviewing Morphy’s knight sacrifice on b5 in the Opera Game with local Stockfish analysis.' },
+    { src: '/plysense-training.png', width: 1440, height: 1889, alt: 'Decision Lab asking for a plan before replaying a position as Black.' },
+  ],
+  campusai: [
+    { src: '/campusai-answer.png', width: 1440, height: 930, alt: 'CampusAI demo with a sample answer comparing breadth-first and depth-first search.' },
+    { src: '/campusai-flashcards.png', width: 1440, height: 930, alt: 'A sample flashcard on shortest paths with a reference to page 7 of the course material.' },
+  ],
   'llm-inference-engine': [
-    { src: '/inference-lab.png', alt: 'Inference Lab streaming a 32-token completion with first-token latency and throughput.' },
-    { src: '/inference-cache.png', alt: 'Repeating the prompt produced one cache hit and reused 64 tokens.' },
+    { src: '/inference-lab.png', width: 1250, height: 810, alt: 'Inference Lab streaming a 32-token completion with first-token latency and throughput.' },
+    { src: '/inference-cache.png', width: 1250, height: 810, alt: 'Repeating the prompt produced one cache hit and reused 64 tokens.' },
   ],
   ridewise: [
-    { src: '/ridewise-compare.png', alt: 'Estimated fares from Times Square to JFK.' },
-    { src: '/ridewise-walk.png', alt: 'Comparing the original pickup with a five-minute walk.' },
+    { src: '/ridewise-compare.png', width: 423, height: 900, alt: 'Estimated fares from Times Square to JFK.' },
+    { src: '/ridewise-walk.png', width: 429, height: 900, alt: 'Comparing the original pickup with a five-minute walk.' },
   ],
 };
