@@ -1,6 +1,6 @@
 # sohampanchal.dev
 
-My personal website for projects, writing, music and chess. Built with React 19, Vite and CSS. Netlify serves static pages without a backend.
+My personal website for projects, writing, music and chess. Built with React 19 and Vite. The build uses Frappe UI’s light and dark design tokens with native React controls and a locally served Inter font. Netlify serves static pages without a backend.
 
 ## Run locally
 

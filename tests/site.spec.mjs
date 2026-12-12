@@ -92,3 +92,23 @@ test('private draft text and routes stay out of production', async ({request}) =
   }
   expect((await request.get('/writing/draft-exclusion-check')).status()).toBe(404);
 });
+
+test('music videos load on request and favorites stay separate from On repeat', async ({page}) => {
+  await page.goto('/');
+  const music = page.locator('.personal-music-compact');
+  await expect(music.locator('h4')).toHaveText([/BURE DIN/, /PYAAR\?/]);
+  await expect(music.locator('iframe')).toHaveCount(0);
+  const play = music.getByRole('button', {name:/Play BURE DIN/});
+  await play.click();
+  await expect(music.getByRole('dialog')).toBeVisible();
+  await expect(music.locator('iframe')).toHaveAttribute('src', /youtube-nocookie.com\/embed\/YlGTkStN5dw/);
+  await page.keyboard.press('Escape');
+  await expect(music.locator('iframe')).toHaveCount(0);
+  await expect(play).toBeFocused();
+  await page.goto('/lately');
+  const favorites = page.locator('.personal-record-group').filter({hasText:'All-time favorites'});
+  for (const title of ['RED', 'SAJKE']) {
+    await expect(favorites.getByRole('button', {name: new RegExp('Play ' + title)})).toBeVisible();
+  }
+  await expect(page.getByRole('link', {name:/Explore PlySense/})).toHaveAttribute('href','/work/plysense');
+});

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { engineSnapshot } from './data';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
@@ -10,23 +10,33 @@ export function SiteNavigation({path}) {
     return <a key={href} href={href} aria-current={active?'page':undefined}>{name}</a>;
   })}</nav>;
 }
-export function PersonalStatus() {
-  if (!personal.status?.trim()) return null;
-  return <p className="personal-status"><span className="personal-status-dot" aria-hidden="true"/><span><strong>Lately:</strong> {personal.status}</span></p>;
-}
 export function PageHeading({title, description, children}) {
   return <header className="personal-heading"><h1>{title}</h1><p>{description}</p>{children}</header>;
 }
-export function FeaturedWork({projects}) {
-  const featured = projects.filter(p => p.featured).sort((a,b) => a.featured - b.featured);
-  return <div className="personal-list featured-work">{featured.map(p =>
-    <article className="personal-list-item" key={p.name}>
-      <h3><a href={projectPath(p)}>{p.name} <span aria-hidden="true">↗</span></a></h3>
-      <p>{p.description}</p>
-      {p.highlights.slice(0, caseDetails[slug(p.name)]?.benchmarks ? 2 : 1).map(h =>
-        <p className="result" key={h.value}><strong>{h.value}</strong> {h.label}</p>)}
-    </article>
-  )}</div>;
+export function ProjectList({ projects, featured = false }) {
+  const visible = featured ? projects.filter(p => p.featured).sort((a,b) => a.featured - b.featured) : projects;
+  return <div className={featured ? 'project-list featured-work' : 'project-list'}>
+    {visible.map(project => {
+      const id = slug(project.name);
+      const image = screenshots[id]?.[0];
+      return <article key={id} id={id} className="project-entry">
+        <div className="project-row">
+          {image && <img src={image.thumbnail || image.src} alt="" width="168" height="114" loading="lazy"/>}
+          <div>
+            <h3><a href={projectPath(project)}>{project.name}<span className="sr-only"> case study</span> <span aria-hidden="true">↗</span></a></h3>
+            <p>{project.summary}</p>
+            <p className="result">{project.result}</p>
+            <div className="tags">{project.tags.slice(0,3).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
+          </div>
+        </div>
+        {!featured && <div className="project-links">
+          {project.github && <Out href={project.github}>Source code</Out>}
+          {project.demo && <Out href={project.demo}>Live demo</Out>}
+          {project.walkthrough && <Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}
+        </div>}
+      </article>;
+    })}
+  </div>;
 }
 function readingMinutes(article) {
   const words=article.sections.flatMap(s=>s.paragraphs).join(' ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').trim().split(/\s+/).length;
@@ -113,7 +123,7 @@ export function ArticlePage({article}) {
   </article>;
 }
 // A video thumbnail uses the publisher's original artwork, not a generated cover.
-function youtubeThumbnail(url) {
+function youtubeId(url) {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname.toLowerCase();
@@ -121,7 +131,7 @@ function youtubeThumbnail(url) {
     const id = host === 'youtu.be' ? parts[0] :
       ['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(host)
         ? parsed.searchParams.get('v') || (['shorts','live','embed'].includes(parts[0]) ? parts[1] : '') : '';
-    return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg' : '';
+    return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? id : '';
   } catch { return ''; }
 }
 function Poster({src,alt,href,className=''}) {
@@ -130,28 +140,36 @@ function Poster({src,alt,href,className=''}) {
   const image=<img className={'personal-poster '+className} src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>;
   return href ? <a className="poster-link" href={href} target="_blank" rel="noopener noreferrer">{image}</a> : image;
 }
-function SongRow({track}) {
-  const image=track.image || youtubeThumbnail(track.url);
-  return <div className="personal-list-item personal-song">
-    <Poster key={image} src={image} alt={track.title+' — '+track.artist+' video artwork'} href={track.url}/>
-    <div className="personal-song-copy"><h3>{track.url ? <Out href={track.url}>{track.title}</Out> : track.title}</h3><p>{track.artist}</p></div>
-  </div>;
-}
 function RecordTile({track}) {
-  const image=track.image || youtubeThumbnail(track.url);
+  const dialog = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const id = youtubeId(track.url);
+  const image = track.image || (id && 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');
+  const title = track.title + ' — ' + track.artist;
   return <article className="personal-record">
     <div className="personal-record-art">
       <span aria-hidden="true" className="personal-record-fallback">♫</span>
-      <Poster key={image} src={image} alt={track.title+' — '+track.artist+' video artwork'} href={track.url}/>
+      <Poster src={image} alt=""/>
+      {id && <button type="button" className="play-track" aria-label={'Play '+title}
+        onClick={() => { dialog.current.showModal(); setPlaying(true); }}><span aria-hidden="true">▶</span></button>}
     </div>
-    <div className="personal-record-copy"><h4>{track.url ? <Out href={track.url}>{track.title}</Out> : track.title}</h4><p>{track.artist}</p>{track.note && <p className="personal-meta">{track.note}</p>}</div>
+    <div className="personal-record-copy"><h4><Out href={track.url}>{track.title}</Out></h4><p>{track.artist}</p></div>
+    {id && <dialog ref={dialog} className="music-dialog" aria-label={title} onClose={() => setPlaying(false)}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current.close(); }}>
+      <div className="section-bar">
+        <Out href={track.url}>Watch on YouTube</Out>
+        <button type="button" aria-label="Close video" onClick={() => dialog.current.close()}>×</button>
+      </div>
+      {playing && <iframe src={'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1'} title={title}
+        allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
+    </dialog>}
   </article>;
 }
 function Music({compact=false}) {
   const tracks=personal.music.tracks.filter(t=>!t.archivedAt);
   return <div className={'personal-hobby'+(compact?' personal-music-compact':' personal-music-full')}>
     <div className="personal-hobby-heading"><span className="personal-hobby-symbol" aria-hidden="true">♫</span><div><h3>{compact?'On repeat':'Music'}</h3><p className="personal-meta">{compact?'Music · YouTube':'Listening on YouTube'}</p></div></div>
-    {compact ? (tracks.length ? <div className="personal-music-groups"><div className="personal-music-group"><div className="personal-list personal-song-list">{tracks.map(t=><SongRow track={t} key={t.url || t.title}/>)}</div></div></div> : <p>Nothing on repeat right now.</p>) : <>
+    {compact ? <div className="personal-record-grid">{tracks.map(t => <RecordTile track={t} key={t.url}/>)}</div> : <>
       {tracks.length > 0 && <section className="personal-record-group"><h4>On repeat</h4><div className="personal-record-grid">{tracks.map(t=><RecordTile track={t} key={t.url || t.title}/>)}</div></section>}
       {personal.music.favorites.length > 0 && <section className="personal-record-group"><h4>All-time favorites</h4><div className="personal-record-grid">{personal.music.favorites.map(t=><RecordTile track={t} key={t.url || t.title}/>)}</div></section>}
       {personal.music.playlist && <p><Out href={personal.music.playlist}>My playlist</Out></p>}
@@ -249,7 +267,10 @@ export function NowPreview() {
 }
 export function NowPage() {
   return <div className="personal-now">
-    <section className="section"><h2 className="section-title">Building</h2><p>I’ve been building a <a className="building-link" href="/work/llm-inference-engine">local inference engine</a> on my laptop. One question I keep coming back to is how to let a short prompt jump into a batch without slowing down a response that’s already streaming.</p></section>
+    {personal.building && <section className="section">
+      <h2 className="section-title">Building</h2>
+      <p>{personal.building.note} <a className="building-link" href={personal.building.url}>{personal.building.label} →</a></p>
+    </section>}
     <section className="section"><h2 className="section-title">Outside of code</h2>
       <div className="personal-outside">
         <Interests/>

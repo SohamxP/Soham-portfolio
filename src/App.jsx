@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
-import { SiteNavigation, PageHeading, FeaturedWork, WritingList, NowPreview, NowPage, PersonalStatus, ProjectCaseStudy, ArticlePage } from './PersonalPages';
+import { SiteNavigation, PageHeading, ProjectList, WritingList, NowPreview, NowPage, ProjectCaseStudy, ArticlePage } from './PersonalPages';
 import { projectPath, articlePath, publishedArticles as articles } from './personalContent';
 import './personal.css';
 
@@ -112,17 +112,19 @@ function OrganizationLogo({ name, initials, src, school = false }) {
   </span>;
 }
 
-function Toolbar({ theme, setTheme, openSearch }) {
-  return <nav className="toolbar" aria-label="Website controls">
-    <button type="button" className="search-trigger" onClick={openSearch} aria-keyshortcuts="Meta+K Control+K">
-      <Icon name="search" size={16}/><span>Search...</span><kbd aria-hidden="true"/>
-    </button>
-    <div className="toolbar-right">
+function Toolbar({ path, theme, setTheme, openSearch }) {
+  return <header className="site-header">
+    <a className="brand" href="/"><img src="/portrait.jpg" alt="" width="32" height="32"/>{profile.name}</a>
+    <SiteNavigation path={path}/>
+    <div className="tools">
+      <button type="button" className="search-trigger" onClick={openSearch} aria-label="Search website" aria-keyshortcuts="Meta+K Control+K" title="Search (⌘ or Ctrl + K)">
+        <Icon name="search"/>
+      </button>
       <button type="button" className="toolbar-icon" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title="Toggle color theme">
-        <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17}/>
+        <Icon name={theme === 'light' ? 'moon' : 'sun'}/>
       </button>
     </div>
-  </nav>;
+  </header>;
 }
 
 const searchItems = [
@@ -203,11 +205,14 @@ function App({ url = window.location.pathname }) {
   const theme = chosenTheme ?? initialTheme;
   const [searchOpen, setSearchOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [expandedProjects, setExpandedProjects] = useState(() => new Set());
   const [expandedExperience, setExpandedExperience] = useState(() => new Set());
-  function toggleEntry(name, kind) {
-    const change = previous => { const next = new Set(previous); if (next.has(name)) next.delete(name); else next.add(name); return next; };
-    if (kind === 'project') setExpandedProjects(change); else setExpandedExperience(change);
+  function toggleExperience(name) {
+    setExpandedExperience(previous => {
+      const next = new Set(previous);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
   }
   useEffect(() => {
     if (!chosenTheme) return;
@@ -219,28 +224,40 @@ function App({ url = window.location.pathname }) {
 
   return <div className="page-shell">
     <a className="skip" href="#content">Skip to content</a>
-    <Toolbar theme={theme} setTheme={setTheme} openSearch={() => setSearchOpen(true)}/>
-    <SiteNavigation path={path}/>
+    <Toolbar path={path} theme={theme} setTheme={setTheme} openSearch={() => setSearchOpen(true)}/>
     <main id="content" tabIndex={-1}>
       {path === '/' ? <>
-        <header className="intro personal-intro" id="overview">
-<div className="intro-copy"><p className="identity-label">Hey, I'm</p><h1>{profile.name}</h1><p className="tagline">I build backend systems, search tools and AI infrastructure.</p><p className="identity-role">Computer Science · Mathematics Minor · UT Arlington · May 2028</p><p className="personal-intro-detail">Java and Python are my strongest languages. I like figuring out where a system slows down and testing what actually makes it faster.</p></div>
-<img className="avatar" src="/profile.jpg" loading="eager" decoding="async" fetchPriority="high" alt="Portrait of Soham Panchal" width="102" height="102"/>
-</header>
-        <PersonalStatus/>
-        <Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section>
-        <Section title="Selected work"><FeaturedWork projects={projects}/>
+        <header className="intro" id="overview">
+          <div className="intro-copy">
+            <p className="identity-role">UT Arlington · Computer Science · May 2028</p>
+            <h1>Hey, I’m Soham.</h1>
+            <p className="tagline">I build backend systems, search tools and AI infrastructure in Java and Python. I like finding out where things slow down and testing what makes them faster.</p>
+            <div className="contacts">
+              <a className="primary" href={`mailto:${profile.email}`}><Icon name="mail" size={14}/>Email me</a>
+              <ExternalLink className="outline" href={profile.resume}><Icon name="file" size={14}/>Résumé</ExternalLink>
+              <ExternalLink href={profile.github}>GitHub ↗</ExternalLink>
+              <ExternalLink href={profile.linkedin}>LinkedIn ↗</ExternalLink>
+            </div>
+          </div>
+          <img className="avatar" src="/portrait.jpg" fetchPriority="high" alt="Portrait of Soham Panchal" width="130" height="130"/>
+        </header>
+        <section className="section">
+          <div className="section-bar"><h2 className="section-title">Selected work</h2><a href="/work">All work →</a></div>
+          <ProjectList projects={projects} featured/>
           <p className="internship-note">I worked on catalog search and PostgreSQL queries as a <a href="/work#experience">Software Developer Intern at E-Sutra</a> in summer 2026.</p>
-          <a className="personal-more" href="/work">All work <Icon name="arrow" size={13}/></a></Section>
+        </section>
         {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
         <Section title="Lately"><NowPreview/><a className="personal-more" href="/lately">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
       </> : path === '/work' ? <>
-        <PageHeading title="Work" description="Things I've built, problems I've worked on, and what I've learned along the way."/>
+        <PageHeading title="Work" description="I work mostly in Java and Python. Last summer I worked on catalog search at E-Sutra Technologies.">
+          <a className="experience-link" href="#experience">View experience ↓</a>
+        </PageHeading>
+        <Section title="Projects" count={projects.length} id="projects"><ProjectList projects={projects}/></Section>
         <Section title="Experience" id="experience">{experience.map(job => {
         const expanded = expandedExperience.has(job.company);
         const panelId = 'experience-' + job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         return <article className="entry" key={job.company}>
-          <button type="button" className="entry-toggle entry-top" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggleEntry(job.company, 'experience')}>
+          <button type="button" className="entry-toggle entry-top" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggleExperience(job.company)}>
             <OrganizationLogo name={job.company} initials={job.initials} src={job.logo}/>
             <span className="entry-heading"><span className="entry-company">{job.company}</span><span className="entry-subtitle">{job.title}</span></span>
             <span className="entry-period-summary">{job.period}</span>
@@ -252,30 +269,6 @@ function App({ url = window.location.pathname }) {
           </div>
         </article>;
       })}</Section>
-        <Section title="Projects" count={projects.length} id="projects"><div className="projects-list">{projects.map((project, i) => {
-        const expanded = expandedProjects.has(project.name);
-        const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        return <article className="entry project-entry" id={slug} key={project.name}>
-          <div className="project-header">
-            <button type="button" className="project-toggle" aria-expanded={expanded} aria-controls={`${slug}-details`} onClick={() => toggleEntry(project.name, 'project')}>
-              <span><span className="project-title-row"><span className="project-heading">{project.name}</span></span><span className="project-subtitle">{project.subtitle}</span></span>
-              <span className="project-header-right"><span className="project-index">0{i+1} / 0{projects.length}</span><Icon className={`expand-chevron ${expanded ? 'is-expanded' : ''}`} name="chevron" size={17}/></span>
-            </button>
-          </div>
-          <p className="project-description project-summary">{project.description}</p>
-          <dl className="project-highlights" aria-label="Engineering highlights">{project.highlights.map(highlight => <div className="project-highlight" key={highlight.value}><dt>{highlight.value}</dt><dd>{highlight.label}</dd></div>)}</dl>
-          <div className="project-links project-visible-links"><a href={projectPath(project)} aria-label={project.name + " case study"}>Case study <Icon name="arrow" size={12}/></a>
-            {project.github && <ExternalLink href={project.github}><Icon name="github" size={14}/> Source code <Icon name="arrow" size={12}/></ExternalLink>}
-            {project.demo && <ExternalLink href={project.demo}><Icon name="demo" size={14}/> Live Demo <Icon name="arrow" size={12}/></ExternalLink>}
-            {project.walkthrough && <ExternalLink href={project.walkthrough.url}><Icon name="demo" size={14}/> {project.walkthrough.label} <Icon name="arrow" size={12}/></ExternalLink>}
-          </div>
-          {project.technicalLinks.length > 0 && <div className="project-technical-links"><span>Technical deep dive</span><div className="project-links">{project.technicalLinks.map(link => <ExternalLink key={link.url} href={link.url}>{link.label} <Icon name="arrow" size={12}/></ExternalLink>)}</div></div>}
-          <div className="entry-expandable" id={slug + '-details'} hidden={!expanded}>
-            <p className="project-period">{project.period}</p>
-            <ul className="detail-list">{project.points.map(point => <li key={point}>{point}</li>)}</ul><Tags items={project.tags}/>
-          </div>
-        </article>;
-      })}</div></Section>
         <Section title="Stack" id="stack"><TechnologyStack/></Section>
         <Section title="GitHub Contributions" id="contributions"><GitHubContributions/></Section>
       </> : path === '/writing' && articles.length > 0 ? <><PageHeading title="Writing" description="Notes on things I find interesting, in and outside of code."/><WritingList/></>

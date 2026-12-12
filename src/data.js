@@ -66,6 +66,8 @@ export const engineSnapshot = engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50d
 export const projects = [
   {
     name: 'LLM Inference Engine',
+    summary: 'Scheduling requests and streaming tokens from a local language model.',
+    result: '78% lower median generation time with KV caching on M4 MPS · 3× throughput in a fixed batch of four',
     featured: 1,
     subtitle: 'Local model serving and continuous batching',
     period: 'Dec 2026',
@@ -89,6 +91,8 @@ export const projects = [
   },
   {
     name: 'PlySense',
+    summary: 'A Java chess engine with game review and decision training.',
+    result: '24–29% lower median search time across three depth-2 positions',
     featured: 2,
     highlights: [{"value":"24–29%","label":"Lower median search latency in three depth-2 benchmarks"},{"value":"Custom Java engine","label":"Legal-move correctness checked against perft reference counts"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/architecture/README.md"},{"label":"Benchmarks & trade-offs","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/release/v1.0.md"}],
@@ -106,6 +110,8 @@ export const projects = [
   },
   {
     name: 'CampusAI',
+    summary: 'Search course PDFs and practice with flashcards and quizzes.',
+    result: '43% lower median retrieval time with 100% Recall@5 on 24 queries',
     featured: 3,
     highlights: [{"value":"43%","label":"Lower median retrieval latency in a controlled benchmark"},{"value":"100% Recall@5","label":"Across 24 labeled benchmark queries"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/campus-ai#architecture"},{"label":"Evaluation & reliability","url":"https://github.com/SohamxP/campus-ai/blob/main/docs/release-verification.md"}],
@@ -124,6 +130,8 @@ export const projects = [
   },
   {
     name: 'Hotel Management Platform',
+    summary: 'Managing room availability, reservations and billing in PostgreSQL.',
+    result: 'Serializable transactions prevent overlapping reservations',
     highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/hotel-management-app#production-architecture"},{"label":"Engineering decisions","url":"https://github.com/SohamxP/hotel-management-app#engineering-evolution"}],
     walkthrough: {"label":"Workflow walkthrough","url":"https://github.com/SohamxP/hotel-management-app#core-features"},
@@ -139,6 +147,8 @@ export const projects = [
   },
   {
     name: 'RideWise',
+    summary: 'Comparing pickup locations and estimated fares across New York City.',
+    result: 'Trained and evaluated on 1.5 million historical trips',
     highlights: [{"value":"1.5M","label":"Historical NYC trip records for ML training and validation"},{"value":"0.835 / 0.894 R²","label":"Uber / Lyft held-out validation scores"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/RideWise#architecture"},{"label":"Model validation","url":"https://github.com/SohamxP/RideWise#model-validation-results"}],
     walkthrough: {"label":"App walkthrough","url":"https://github.com/SohamxP/RideWise#app-screenshots"},

@@ -6,8 +6,11 @@ export const articlePath = a => '/writing/' + a.slug;
 // Edit this file to update personal interests and add approved writing.
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
-  // Set to an empty string to hide the status.
-  status: 'Exploring how to serve a language model on my laptop.',
+  building: {
+    note: 'I’m working on making PlySense more useful after a game. I want to make it easier to revisit a mistake, try a different move and explain the idea behind it.',
+    url: '/work/plysense',
+    label: 'Explore PlySense',
+  },
   // Add links you genuinely want to share; the section is hidden while empty.
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
@@ -38,13 +41,13 @@ export const personal = {
     // Add a new current track first; set archivedAt on an old one to preserve it.
     // The thumbnail is derived from the YouTube URL automatically.
     tracks: [
-      { title: 'RED', artist: 'Seedhe Maut', url: 'https://www.youtube.com/watch?v=XCIYHCXQoxQ' },
-      { title: 'SAJKE', artist: 'Panther & Iqlipse Nova', url: 'https://www.youtube.com/watch?v=Kp566yjPL3Y' },
       { title: 'BURE DIN', artist: 'Seedhe Maut ft. Mick Jenkins', url: 'https://www.youtube.com/watch?v=YlGTkStN5dw' },
       { title: 'PYAAR?', artist: 'NAAM SUJAL', url: 'https://www.youtube.com/watch?v=KigR4MQUxE8' },
     ],
     // Optional: add all-time favorites here; section appears when populated.
     favorites: [
+      { title: 'RED', artist: 'Seedhe Maut', url: 'https://www.youtube.com/watch?v=XCIYHCXQoxQ' },
+      { title: 'SAJKE', artist: 'Panther & Iqlipse Nova', url: 'https://www.youtube.com/watch?v=Kp566yjPL3Y' },
       { title: 'No Cap', artist: 'KR$NA', url: 'https://www.youtube.com/watch?v=PejQbGZraqg' },
       { title: 'Lamhe', artist: 'Azooz', url: 'https://www.youtube.com/watch?v=lEi613gA8h8' },
       { title: 'Naaz', artist: 'Siyaahi', url: 'https://www.youtube.com/watch?v=a4ME0-3fZSg' },
@@ -86,19 +89,19 @@ export const caseDetails = {
 };
 export const screenshots = {
   plysense: [
-    { src: '/plysense-review.png', width: 1440, height: 1280, alt: 'PlySense reviewing Morphy’s knight sacrifice on b5 in the Opera Game with local Stockfish analysis.' },
+    { src: '/plysense-review.png', thumbnail: '/thumbs/plysense-review.jpg', width: 1440, height: 1280, alt: 'PlySense reviewing Morphy’s knight sacrifice on b5 in the Opera Game with local Stockfish analysis.' },
     { src: '/plysense-training.png', width: 1440, height: 1889, alt: 'Decision Lab asking for a plan before replaying a position as Black.' },
   ],
   campusai: [
-    { src: '/campusai-answer.png', width: 1440, height: 930, alt: 'CampusAI demo with a sample answer comparing breadth-first and depth-first search.' },
+    { src: '/campusai-answer.png', thumbnail: '/thumbs/campusai-answer.jpg', width: 1440, height: 930, alt: 'CampusAI demo with a sample answer comparing breadth-first and depth-first search.' },
     { src: '/campusai-flashcards.png', width: 1440, height: 930, alt: 'A sample flashcard on shortest paths with a reference to page 7 of the course material.' },
   ],
   'llm-inference-engine': [
-    { src: '/inference-lab.png', width: 1250, height: 810, alt: 'Inference Lab streaming a 32-token completion with first-token latency and throughput.' },
+    { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1250, height: 810, alt: 'Inference Lab streaming a 32-token completion with first-token latency and throughput.' },
     { src: '/inference-cache.png', width: 1250, height: 810, alt: 'Repeating the prompt produced one cache hit and reused 64 tokens.' },
   ],
   ridewise: [
-    { src: '/ridewise-compare.png', width: 423, height: 900, alt: 'Estimated fares from Times Square to JFK.' },
+    { src: '/ridewise-compare.png', thumbnail: '/thumbs/ridewise-compare.jpg', width: 423, height: 900, alt: 'Estimated fares from Times Square to JFK.' },
     { src: '/ridewise-walk.png', width: 429, height: 900, alt: 'Comparing the original pickup with a five-minute walk.' },
   ],
 };
