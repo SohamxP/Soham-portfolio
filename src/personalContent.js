@@ -7,7 +7,7 @@ export const articlePath = a => '/writing/' + a.slug;
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
   building: {
-    note: 'I’m working on making PlySense more useful after a game. I want to make it easier to revisit a mistake, try a different move and explain the idea behind it.',
+    note: 'I’m working on optimizing PlySense so the chess engine can find moves faster. I’m also constantly updating this website.',
     url: '/work/plysense',
     label: 'Explore PlySense',
   },
@@ -20,7 +20,7 @@ export const personal = {
       ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1857 },
     },
     // Historical milestone, not a current streak counter.
-    milestone: { days: 217, asOf: 'Dec 10, 2026' },
+    milestone: { days: 219, asOf: 'Dec 12, 2026' },
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
