@@ -55,7 +55,7 @@ function Measurements({rows}) {
       <thead><tr><th>Comparison</th><th>Before</th><th>After</th></tr></thead>
       <tbody>{rows.map(([script, label, before, after, sample]) =>
         <tr key={script}>
-          <th scope="row">{engineSnapshot ? <Out href={engineSnapshot + '/benchmarks/' + script + '.py'}>{label}</Out> : label}
+          <th scope="row"><Out href={engineSnapshot + '/benchmarks/' + script + '.py'}>{label}</Out>
             <small>{sample}</small></th>
           <td>{before}</td><td>{after}</td>
         </tr>)}</tbody>

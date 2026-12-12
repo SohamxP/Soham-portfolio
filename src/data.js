@@ -61,9 +61,7 @@ export const education = {
 };
 
 const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
-// Enable after confirming anonymous access to the pinned revision.
-const publicEngineSource = false;
-export const engineSnapshot = publicEngineSource && engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd';
+export const engineSnapshot = engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd';
 
 export const projects = [
   {
@@ -82,8 +80,8 @@ export const projects = [
       'A repeated 768-token prefix took 6.94 ms to process on a warm hit versus 42.51 ms with caching disabled. Each snapshot cost 27 MiB. Once the 64 MiB budget fills, the least recently used entries are evicted and those prompts need work again.',
     ],
     tags: ['Python', 'PyTorch', 'Transformers', 'FastAPI', 'Prometheus', 'Vue 3', 'Frappe UI'],
-    github: publicEngineSource && engineRepo,
-    technicalLinks: !publicEngineSource ? [] : [
+    github: engineRepo,
+    technicalLinks: [
       ['Scheduling', 'scheduling-and-limits'], ['Measurements', 'reproduce-measurements'],
       ['Continuous batching', 'continuous-batching'], ['Prefix cache', 'cross-request-prefix-caching'],
       ['HTTP results', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],

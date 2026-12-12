@@ -21,4 +21,4 @@ Open the URL printed by Vite. Cmd/Ctrl+K opens search. The theme preference is s
 - `src/render.jsx` lists the public routes and metadata. The build runs `scripts/prerender.mjs` after the Vite client build to generate HTML, a sitemap and a 404 page. React hydrates those pages in the browser.
 - `public/` contains local images, the favicon, robots.txt and the one-page résumé at `/resume.pdf`.
 
-See [preview notes](PREVIEW.md) for content editing and verification. The inference measurements are from the engine README at revision `fafb4a4`. Check anonymous access before enabling `publicEngineSource` in `src/data.js`. Inference Lab runs separately on localhost. The site only serves its screenshots.
+See [preview notes](PREVIEW.md) for content editing and verification. The inference measurements are from the [engine README at revision `fafb4a4`](https://github.com/SohamxP/llm-inference-engine/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd/README.md#reproduce-measurements). Inference Lab runs separately on localhost. The site only serves its screenshots.
