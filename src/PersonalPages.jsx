@@ -36,10 +36,11 @@ function ArticleMeta({article}) {
   return <p className="personal-meta article-meta">{article.category}{article.date && <> · <time dateTime={article.date}>{noteDate(article.date)}</time></>} · {readingMinutes(article)} min read{article.draft && ' · Local draft'}</p>;
 }
 export function WritingList({limit}) {
+  const Heading = limit ? 'h3' : 'h2';
   const [category,setCategory]=useState('All');
   const categories=['All',...new Set(articles.map(a=>a.category))];
   const visible=articles.filter(a=>category==='All'||a.category===category).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,limit);
-  return <>{!limit && categories.length>2 && <div className="personal-filters" aria-label="Filter articles">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>}<div className="personal-list">{visible.map(a=><article className="personal-list-item writing-list-item" key={a.slug}><ArticleMeta article={a}/><h3><a href={articlePath(a)}>{a.title} <span aria-hidden="true">↗</span></a></h3><p>{a.summary}</p></article>)}</div></>;
+  return <>{!limit && categories.length>2 && <div className="personal-filters" aria-label="Filter articles">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>}<div className="personal-list">{visible.map(a=><article className="personal-list-item writing-list-item" key={a.slug}><ArticleMeta article={a}/><Heading><a href={articlePath(a)}>{a.title} <span aria-hidden="true">↗</span></a></Heading><p>{a.summary}</p></article>)}</div></>;
 }
 export function ProjectMedia({project, compact=false}) {
   const images=screenshots[slug(project.name)]||[];
@@ -100,7 +101,7 @@ function ArticleFigure({media}) {
   return <figure className="article-figure">
     {media.video ? <div className="article-video">{playing ?
       <iframe title={media.caption} src={'https://www.youtube-nocookie.com/embed/'+media.video+'?autoplay=1'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> :
-      <button className="article-video-play" type="button" aria-label={'Play '+media.caption} onClick={()=>setPlaying(true)}>{!failed && <img src={'https://i.ytimg.com/vi/'+media.video+'/hqdefault.jpg'} alt="" loading="lazy" onError={()=>setFailed(true)}/>}<span className="article-play-label">▶ Play video</span></button>}
+      <button className="article-video-play" type="button" aria-label={'Play video '+media.caption} onClick={()=>setPlaying(true)}>{!failed && <img src={'https://i.ytimg.com/vi/'+media.video+'/hqdefault.jpg'} alt="" loading="lazy" onError={()=>setFailed(true)}/>}<span className="article-play-label"><span aria-hidden="true">▶</span> Play video</span></button>}
     </div> : !failed && <a href={media.source} target="_blank" rel="noopener noreferrer"><img className="article-photo" src={media.src} alt={media.alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/></a>}
     <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.licenseUrl && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">{media.license}</a></>}</span></figcaption>
   </figure>;

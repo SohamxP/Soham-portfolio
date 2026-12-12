@@ -13,8 +13,8 @@
 .personal-list { border: 1px solid var(--border); border-radius: 9px; }
 .personal-list-item { padding: 15px 17px; }
 .personal-list-item + .personal-list-item { border-top: 1px solid var(--border); }
-.personal-list-item h3, .personal-hobby h3 { margin: 0 0 5px; font-size: 15px; font-weight: 600; }
-.personal-list-item h3 a:hover, .personal-more:hover, .personal-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.personal-list-item :is(h2,h3), .personal-hobby h3 { margin: 0 0 5px; font-size: 15px; font-weight: 600; }
+.personal-list-item :is(h2,h3) a:hover, .personal-more:hover, .personal-back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .personal-list-item p, .personal-hobby p, .personal-now > section > p { font-size: 13px; line-height: 1.7; margin: 4px 0; }
 .personal-meta, .personal-list-item .personal-meta, .personal-hobby .personal-meta { font-size: 11px; color: var(--muted); margin: 5px 0; }
 .personal-more, .personal-back { font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center; margin: 12px 0 0; font-weight: 500; }

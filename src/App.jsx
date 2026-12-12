@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { about, education, experience, profile, projects, stack } from './data';
 import GitHubContributions from './GitHubContributions';
 import ExternalLinkIcon from './ExternalLinkIcon';
@@ -114,8 +114,8 @@ function OrganizationLogo({ name, initials, src, school = false }) {
 
 function Toolbar({ theme, setTheme, openSearch }) {
   return <nav className="toolbar" aria-label="Website controls">
-    <button type="button" className="search-trigger" onClick={openSearch} aria-label="Search website (Command K)">
-      <Icon name="search" size={16}/><span>Search...</span><kbd>⌘ K</kbd>
+    <button type="button" className="search-trigger" onClick={openSearch} aria-keyshortcuts="Meta+K Control+K">
+      <Icon name="search" size={16}/><span>Search...</span><kbd aria-hidden="true"/>
     </button>
     <div className="toolbar-right">
       <button type="button" className="toolbar-icon" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title="Toggle color theme">
@@ -146,30 +146,61 @@ function CommandPalette({ onClose }) {
   const [selected, setSelected] = useState(0);
   const inputRef = useRef(null);
   const filtered = searchItems.filter(i => `${i.name} ${i.hint}`.toLowerCase().includes(query.toLowerCase()));
-  useEffect(() => { inputRef.current?.focus(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; }; }, []);
+  const modal = useRef(null);
+  const closeButton = useRef(null);
+  function cycleFocus(event) {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    const next = event.target === inputRef.current ? closeButton : inputRef;
+    next.current.focus();
+  }
+  useEffect(() => {
+    const dialog = modal.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    inputRef.current.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = '';
+      trigger?.focus();
+    };
+  }, []);
+  useEffect(() => {
+    document.getElementById('command-' + selected)?.scrollIntoView({ block: 'nearest' });
+  }, [selected, query]);
   function activate(item) {
     if (!item) return;
     onClose();
     if (item.external) window.open(item.url, item.url.startsWith('mailto:') ? '_self' : '_blank', 'noopener,noreferrer');
     else { window.location.assign(item.url); }
   }
-  return <div className="dialog-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <div className="command-dialog" role="dialog" aria-modal="true" aria-label="Search website">
-      <div className="command-search"><Icon name="search" size={20}/><input ref={inputRef} value={query} onChange={e => {setQuery(e.target.value); setSelected(0);}} onKeyDown={e => {if(e.key === 'ArrowDown'){e.preventDefault();setSelected(v=>Math.min(v+1,filtered.length-1));}if(e.key === 'ArrowUp'){e.preventDefault();setSelected(v=>Math.max(0,v-1));}if(e.key === 'Enter') activate(filtered[selected]);if(e.key === 'Escape') onClose();}} placeholder="Search for a command..." aria-label="Search commands"/><button type="button" onClick={onClose} aria-label="Close search"><Icon name="close" size={17}/></button></div>
-      <div className="command-results"><p className="command-label">Jump to</p>{filtered.length ? filtered.map((item, i) => <button type="button" key={item.name} className={`command-item ${i === selected ? 'selected' : ''}`} onMouseEnter={()=>setSelected(i)} onClick={()=>activate(item)}><Icon name={item.external ? 'arrow' : 'terminal'} size={16}/><span><strong>{item.name}</strong><small>{item.hint}</small></span><span className="command-action">↵</span></button>) : <p className="no-results">No matches found.</p>}</div>
+  return <dialog onKeyDown={cycleFocus} ref={modal} className="dialog-backdrop" aria-label="Search website" onCancel={onClose} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="command-dialog">
+      <div className="command-search"><Icon name="search" size={20}/><input role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant={filtered.length ? 'command-' + selected : undefined} ref={inputRef} value={query} onChange={e => {setQuery(e.target.value); setSelected(0);}} onKeyDown={e => {if(e.key === 'ArrowDown'){e.preventDefault();setSelected(v=>Math.max(0,Math.min(v+1,filtered.length-1)));}if(e.key === 'ArrowUp'){e.preventDefault();setSelected(v=>Math.max(0,v-1));}if(e.key === 'Enter') activate(filtered[selected]);if(e.key === 'Escape') onClose();}} placeholder="Search for a command..." aria-label="Search commands"/><button ref={closeButton} type="button" onClick={onClose} aria-label="Close search"><Icon name="close" size={17}/></button></div>
+      <p className="command-label">Jump to</p><div className="command-results" id="commands" role="listbox" aria-label="Destinations">{filtered.length ? filtered.map((item, i) => <button type="button" role="option" tabIndex={-1} aria-selected={i === selected} id={"command-"+i} key={item.name} className={`command-item ${i === selected ? 'selected' : ''}`} onMouseMove={()=>setSelected(i)} onClick={()=>activate(item)}><Icon name={item.external ? 'arrow' : 'terminal'} size={16}/><span><strong>{item.name}</strong><small>{item.hint}</small></span><span className="command-action">↵</span></button>) : null}</div>{!filtered.length && <p className="no-results" role="status">No matches found.</p>}
       <div className="command-footer">Navigate with ↑ ↓ <span>↵ Select</span><span>Esc Close</span></div>
     </div>
-  </div>;
+  </dialog>;
 }
 
-function App() {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+const subscribe = () => () => {};
+function savedTheme() {
+  try { return localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light'; }
+  catch { return 'light'; }
+}
+
+function App({ url = window.location.pathname }) {
+  const pathname = url.replace(/\/+$/, '') || '/';
   const path = pathname === '/now' ? '/lately' : pathname;
   useEffect(() => {
+    if (import.meta.env.PROD) return;
     const name = path === '/' ? '' : path.startsWith('/work/') ? projects.find(p => projectPath(p) === path)?.name : path.startsWith('/writing/') ? articles.find(a => articlePath(a) === path)?.title : path.slice(1);
     document.title = name ? `${name.charAt(0).toUpperCase() + name.slice(1)} | ${profile.name}` : `${profile.name} — Personal website`;
   }, [path]);
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('portfolio-theme') || 'light'; } catch { return 'light'; } });
+  const initialTheme = useSyncExternalStore(subscribe, savedTheme, () => 'light');
+  const [chosenTheme, setTheme] = useState(null);
+  const theme = chosenTheme ?? initialTheme;
   const [searchOpen, setSearchOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [expandedProjects, setExpandedProjects] = useState(() => new Set());
@@ -178,14 +209,19 @@ function App() {
     const change = previous => { const next = new Set(previous); if (next.has(name)) next.delete(name); else next.add(name); return next; };
     if (kind === 'project') setExpandedProjects(change); else setExpandedExperience(change);
   }
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('portfolio-theme', theme); } catch { /* storage optional */ } }, [theme]);
+  useEffect(() => {
+    if (!chosenTheme) return;
+    document.documentElement.dataset.theme = chosenTheme;
+    try { localStorage.setItem('portfolio-theme', chosenTheme); } catch { /* storage optional */ }
+  }, [chosenTheme]);
   useEffect(() => { const handler = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); setSearchOpen(s => !s);} if (e.key === 'Escape') setSearchOpen(false); }; window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler); }, []);
   async function copyEmail() { try { await navigator.clipboard.writeText(profile.email); setCopied(true); window.setTimeout(() => setCopied(false), 1600); } catch { window.location.href = `mailto:${profile.email}`; } }
 
   return <div className="page-shell">
+    <a className="skip" href="#content">Skip to content</a>
     <Toolbar theme={theme} setTheme={setTheme} openSearch={() => setSearchOpen(true)}/>
-    <main>
-      <SiteNavigation path={path}/>
+    <SiteNavigation path={path}/>
+    <main id="content" tabIndex={-1}>
       {path === '/' ? <>
         <header className="intro personal-intro" id="overview">
 <div className="intro-copy"><p className="identity-label">Hey, I'm</p><h1>{profile.name}</h1><p className="tagline">I build backend systems, search tools and AI infrastructure.</p><p className="identity-role">Computer Science · Mathematics Minor · UT Arlington · May 2028</p><p className="personal-intro-detail">Java and Python are my strongest languages. I like figuring out where a system slows down and testing what actually makes it faster.</p></div>
@@ -253,7 +289,7 @@ function App() {
       : path.startsWith('/work/') && projects.some(p => projectPath(p) === path) ? <ProjectCaseStudy project={projects.find(p => projectPath(p) === path)}/>
       : path.startsWith('/writing/') && articles.some(a => articlePath(a) === path) ? <ArticlePage article={articles.find(a => articlePath(a) === path)}/>
       : <PageHeading title="Page not found" description="This page doesn't exist."><a className="personal-more" href="/">Back home</a></PageHeading>}
-      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'smooth'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
+      <footer className="footer"><div><p>Built by <strong>Soham Panchal</strong>.</p><p className="footer-note">React, a little CSS, and a lot of iteration.</p></div><div className="footer-actions"><button type="button" onClick={() => window.scrollTo({top:0,behavior:'auto'})} title="Scroll to top" aria-label="Scroll to top"><Icon name="up" size={18}/></button></div></footer>
     </main>
     {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)}/>}
   </div>;

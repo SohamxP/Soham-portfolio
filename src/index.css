@@ -7,7 +7,7 @@
   -webkit-font-smoothing: antialiased;
   --background: #fff;
   --foreground: #18181b;
-  --muted: #71717a;
+  --muted: #62626b;
   --border: #e4e4e7;
   --soft: #fafafa;
   --hover: #f4f4f5;
@@ -573,7 +573,7 @@ img {
 
 .school-logo {
   font-size: 12px;
-  color: #c0542f
+  color: var(--foreground)
 }
 
 .entry-heading h3 {
@@ -819,6 +819,13 @@ img {
 }
 
 .dialog-backdrop {
+  margin: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  color: inherit;
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -1248,7 +1255,7 @@ img {
   flex-basis: 64px;
   width: 64px;
   height: 58px;
-  color: #c0542f
+  color: var(--foreground)
 }
 
 .school-logo:has(img) {
@@ -1628,3 +1635,11 @@ img {
   .project-highlights { grid-template-columns: 1fr; padding: 10px 12px; }
   .project-technical-links { align-items: flex-start; flex-direction: column; }
 }
+
+.skip { position: fixed; top: -100px; padding: 12px; background: var(--background); z-index: 30; }
+.skip:focus { top: 8px; }
+:where(a, button, summary):focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+main:focus { outline: none; }
+.dialog-backdrop::backdrop { background: transparent; }
+.search-trigger kbd::after { content: '⌘ K'; }
+.contribution-message a { text-decoration: underline; }

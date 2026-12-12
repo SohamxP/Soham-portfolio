@@ -1,48 +1,26 @@
-# Personal website V2 — preview branch
+# Editing and previewing the site
 
-Run `npm ci` then `npm run dev`. Open the URL Vite prints (usually http://localhost:5173).
-Test `npm run lint` and `npm run build` before merging.
+Run `npm run dev` for live edits. Check the current branch and local changes before making a release.
 
-## Updating personal content
+## Personal updates
 
-Edit `src/personalContent.js`:
-- Status: edit `personal.status` for the short homepage update; use an empty string to hide it.
-- Music: add a new current track at the start of `personal.music.tracks` with title, artist and YouTube URL. Set `archivedAt: 'YYYY-MM-DD'` on an old track instead of deleting it. The record collection derives thumbnails automatically; optional `image` overrides them. All-time favorites use the same song shape in `personal.music.favorites`.
-- Worth a Look: add `{ title, url, category, note, date: 'YYYY-MM-DD' }` objects to `personal.finds`; note, category and date are optional. The section stays hidden until there is a real link.
-- Chess: update `personal.chess.username` if needed. The public API provides avatar and available rapid/blitz/bullet ratings, fetched sequentially with a 12-hour browser cache and fallback. The 217-day streak remains a dated historical milestone. If API requests fail, last cached ratings are shown if available; otherwise the basic profile remains. No automatic streak counter.
-- Interests: edit `personal.interests` to change the Currently hooked on section. It is separate from the chess profile and can include any topic, not only chess. The optional `image`, `imageAlt`, `imageCredit`, and `imageSource` fields control the picture. Add journal entries to the interest's `updates` array. Home automatically shows the newest short excerpt; Lately shows all entries in reverse date order. Empty updates are hidden. To archive an interest, add `archivedAt: 'YYYY-MM-DD'` without deleting it; its full commentary remains accessible in the archive. The archive appears only when it contains real past items.
-- Writing: add your own article to `articles` using the shape below. Production navigation, homepage section, search results and article routes only expose published articles. Local Vite development mode also shows drafts for review.
-- Screenshots: empty for now. Add real images later using the `screenshots` mapping keyed by project slug.
+Edit `personal` in `src/personalContent.js`. Clear the status to hide it. Add a song with title, artist and YouTube URL to tracks or favorites. Set `archivedAt` to a date in YYYY-MM-DD format to archive a track or interest. The finds section appears only when populated. Update chess milestones and dates manually. The member link opens Chess.com.
 
-```js
-{
-  slug: 'my-first-article',
-  title: 'My first article',
-  category: 'Engineering',
-  summary: 'A short description.',
-  draft: false,
-  project: 'plysense', // optional related project slug
-  sections: [{ title: 'Introduction', paragraphs: ['Your own text.'] }],
-}
+## Writing
+
+Create a default export in `src/drafts/my-note.js` with the article fields used in `src/articles/candidates.js` and set `draft: true`. The development server loads this ignored directory. Keep sensitive material out of the workspace and off public development servers.
+
+For publication, move the approved article into `src/articles/`, set `draft: false` and add its import to the articles array in `src/personalContent.js`. Keep slugs stable. Check media sources, author credits and licenses. A static import can include text in the bundle even when the article is filtered from listings.
+
+## Verification
+
+```sh
+npm run lint
+npm run build
+npm test
+npm run preview
 ```
 
-## Example journal entry
+Local tests use installed Google Chrome. CI installs Playwright Chromium and adds a draft fixture before building. The tests check initial HTML, internal links, mobile navigation, keyboard search, dark mode, overflow, axe results and draft exclusion. External requests are blocked in the browser suite. Check outside links, video playback, logos and demos separately with a clean browser session.
 
-Inside the championship object's `updates` array, add an entry using your own words:
-
-```js
-{
-  date: '2026-12-10',
-  title: 'Game 13', // optional
-  summary: 'Your short take for the homepage.', // optional; otherwise excerpted
-  text: 'Your complete thoughts for the Lately page.',
-},
-```
-
-This is an example only; no sample opinion is published. Save the file for local preview and commit/deploy when ready. The `/now` path remains compatible; navigation points to `/lately`. The thumbnail images are externally hosted by YouTube and fall back to text if unavailable.
-
-No colophon, music tracking API or new dependencies. Review locally and run the build before merging or deploying.
-
-## Local article preview
-
-The first article is in `src/articles/candidates.js`. It has `draft: false` after local review and will appear on Home, Writing, and `/writing/rise-of-indian-chess` when this release is merged and deployed. Future articles with `draft: true` remain visible only in Vite development mode. The article uses credited Wikimedia Commons photographs and click-to-play YouTube embeds. Images and videos are remote; captions and links remain accessible if loading fails.
+Preview the generated pages and PDF, including direct project URLs, the chess essay, the /now redirect and a missing route. Netlify should publish `dist` with the redirects in `netlify.toml`. Verify HTTPS and canonical URLs on the deployed domain after release.
