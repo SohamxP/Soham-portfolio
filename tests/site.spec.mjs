@@ -67,6 +67,12 @@ for (const theme of ['light', 'dark']) {
       await page.goto(route);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('h1')).toHaveCount(1);
+      if (route === '/' || route === '/lately') {
+        const chess = page.locator('.personal-chess');
+        await expect(chess.locator('dt')).toHaveText(['Rapid', 'Blitz', 'Bullet']);
+        await expect(chess.locator('dd')).toHaveText([/^\d+$/, /^\d+$/, /^\d+$/]);
+        await expect(chess).toContainText('Ratings as of');
+      }
       for (const width of [320,375,768,1440]) {
         await page.setViewportSize({width,height:900});
         expect(await page.evaluate(() => document.documentElement.scrollWidth),route).toBeLessThanOrEqual(width);

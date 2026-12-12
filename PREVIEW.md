@@ -4,7 +4,7 @@ Run `npm run dev` for live edits. Check the current branch and local changes bef
 
 ## Personal updates
 
-Edit `personal` in `src/personalContent.js`. Clear the status to hide it. Add a song with title, artist and YouTube URL to tracks or favorites. Set `archivedAt` to a date in YYYY-MM-DD format to archive a track or interest. The finds section appears only when populated. Update chess milestones and dates manually. The member link opens Chess.com.
+Edit `personal` in `src/personalContent.js`. Clear the status to hide it. Add a song with title, artist and YouTube URL to tracks or favorites. Set `archivedAt` to a date in YYYY-MM-DD format to archive a track or interest. The finds section appears only when populated. Update the three ratings and date in `personal.chess.snapshot` together. Keep the streak date in `personal.chess.milestone` separate. The member link opens Chess.com.
 
 ## Writing
 

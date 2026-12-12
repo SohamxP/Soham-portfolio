@@ -12,6 +12,10 @@ export const personal = {
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username: 'ReheSoham',
+    snapshot: {
+      asOf: 'Dec 11, 2026',
+      ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1857 },
+    },
     // Historical milestone, not a current streak counter.
     milestone: { days: 217, asOf: 'Dec 10, 2026' },
   },

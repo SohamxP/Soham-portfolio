@@ -170,6 +170,14 @@ function Chess() {
       <div><h3>On the Board</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
+    {chess.snapshot && <>
+      <dl className="personal-chess-ratings">
+        {Object.entries(chess.snapshot.ratings).map(([label, rating]) =>
+          <div key={label}><dt>{label}</dt><dd>{rating}</dd></div>
+        )}
+      </dl>
+      <p className="personal-meta">Ratings as of {chess.snapshot.asOf}</p>
+    </>}
     {chess.milestone && <div className="personal-streak"><span className="personal-streak-mark" aria-hidden="true">✦</span><div><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div></div>}
   </div>;
 }
