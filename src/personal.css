@@ -161,3 +161,34 @@
 .writing-end { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 34px; }
 .writing-list-item .article-meta { margin: 0 0 8px; }
 @media (max-width:550px) { .writing-article .writing-section > p { font-size: 14.5px; line-height: 1.8; } .writing-article .writing-section > h2 { font-size: 19px; margin-top: 30px; } .writing-header h1 { letter-spacing: -.6px; } }
+
+.featured-work .result, .internship-note, .request-flow figcaption, .reproduce {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.featured-work .result strong, .internship-note a { color: var(--foreground); }
+.internship-note a, .measurements a { text-decoration: underline; text-underline-offset: 3px; }
+.project-links:empty { display: none; }
+.request-flow { margin: 20px 0; }
+.request-flow ol { list-style: none; padding: 0; display: grid; gap: 16px; }
+.request-flow li {
+  position: relative;
+  text-align: center;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 14px;
+}
+.request-flow li + li::before { content: '↓'; position: absolute; left: 50%; top: -18px; line-height: 16px; }
+.measurements { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.measurements caption, .measurements small { color: var(--muted); font-weight: 400; text-align: left; }
+.measurements small { display: block; margin-top: 4px; }
+.measurements :is(th,td) { padding: 12px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+.measurements td { white-space: nowrap; }
+.reproduce summary { cursor: pointer; color: var(--foreground); }
+@media(max-width: 480px) {
+  .measurements { font-size: 12px; }
+  .personal-gallery { grid-template-columns: 1fr; }
+}

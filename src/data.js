@@ -4,10 +4,9 @@ export const profile = {
   tagline: 'I build, experiment, and learn along the way.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
-  phone: '+1 (817) 970-3444',
   github: 'https://github.com/SohamxP',
   linkedin: 'https://linkedin.com/in/soham-panchal',
-  resume: import.meta.env.VITE_RESUME_URL || '/resume.pdf',
+  resume: import.meta.env?.VITE_RESUME_URL || '/resume.pdf',
 };
 
 export const about = [
@@ -61,9 +60,38 @@ export const education = {
   ],
 };
 
+const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
+// Enable after confirming anonymous access to the pinned revision.
+const publicEngineSource = false;
+export const engineSnapshot = publicEngineSource && engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd';
+
 export const projects = [
   {
+    name: 'LLM Inference Engine',
+    featured: 1,
+    subtitle: 'Local model serving and continuous batching',
+    period: 'Dec 2026',
+    description: 'I built a local server for DistilGPT2 that schedules requests, reuses cached attention keys and values, and streams tokens as they arrive.',
+    highlights: [
+      { value: '78%', label: 'Lower median generation time with KV caching on M4 MPS (192 input, 32 output tokens)' },
+      { value: '3×', label: 'Aggregate throughput with four requests in a fixed batch on MPS, excluding HTTP and scheduling' },
+    ],
+    points: [
+      'A short request can finish while a long one is still generating. Refilling its slot between tokens cut median completion from 371 to 134 ms in an eight-request burst designed to favor early admission.',
+      'New prompts need a first pass through the model before they can join the batch. A long prompt or a large cache copy can make an active stream wait for its next token.',
+      'A repeated 768-token prefix took 6.94 ms to process on a warm hit versus 42.51 ms with caching disabled. Each snapshot cost 27 MiB. Once the 64 MiB budget fills, the least recently used entries are evicted and those prompts need work again.',
+    ],
+    tags: ['Python', 'PyTorch', 'Transformers', 'FastAPI', 'Prometheus', 'Vue 3', 'Frappe UI'],
+    github: publicEngineSource && engineRepo,
+    technicalLinks: !publicEngineSource ? [] : [
+      ['Scheduling', 'scheduling-and-limits'], ['Measurements', 'reproduce-measurements'],
+      ['Continuous batching', 'continuous-batching'], ['Prefix cache', 'cross-request-prefix-caching'],
+      ['HTTP results', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],
+    ].map(([label, anchor]) => ({ label, url: engineSnapshot + '/README.md#' + anchor })),
+  },
+  {
     name: 'PlySense',
+    featured: 2,
     highlights: [{"value":"24–29%","label":"Lower median search latency in three depth-2 benchmarks"},{"value":"Custom Java engine","label":"Legal-move correctness checked against perft reference counts"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/architecture/README.md"},{"label":"Benchmarks & trade-offs","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/release/v1.0.md"}],
     subtitle: 'Chess engine & personal improvement platform',
@@ -80,6 +108,7 @@ export const projects = [
   },
   {
     name: 'CampusAI',
+    featured: 3,
     highlights: [{"value":"43%","label":"Lower median retrieval latency in a controlled benchmark"},{"value":"100% Recall@5","label":"Across 24 labeled benchmark queries"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/campus-ai#architecture"},{"label":"Evaluation & reliability","url":"https://github.com/SohamxP/campus-ai/blob/main/docs/release-verification.md"}],
     subtitle: 'AI academic productivity platform',
@@ -181,6 +210,8 @@ export const stack = [
   {
     name: 'AI & machine learning',
     items: [
+      { name: 'PyTorch' },
+      { name: 'Transformers' },
       { name: 'XGBoost' },
       { name: 'RAG' },
       { name: 'Semantic Search' },

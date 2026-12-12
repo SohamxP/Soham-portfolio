@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { loadChessProfile, readChessCache } from './chessProfile';
+import { useState } from 'react';
+import { engineSnapshot } from './data';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
 const nav = [['Home','/'],['Work','/work'],...(articles.length ? [['Writing','/writing']] : []),['Lately','/lately'],['About','/about']];
@@ -18,7 +18,15 @@ export function PageHeading({title, description, children}) {
   return <header className="personal-heading"><h1>{title}</h1><p>{description}</p>{children}</header>;
 }
 export function FeaturedWork({projects}) {
-  return <div className="personal-list">{projects.slice(0,2).map(p => <article className="personal-list-item" key={p.name}><h3><a href={projectPath(p)}>{p.name} <span aria-hidden="true">↗</span></a></h3><p>{p.description}</p><p className="personal-meta">{p.tags.slice(0,3).join(' · ')}</p></article>)}</div>;
+  const featured = projects.filter(p => p.featured).sort((a,b) => a.featured - b.featured);
+  return <div className="personal-list featured-work">{featured.map(p =>
+    <article className="personal-list-item" key={p.name}>
+      <h3><a href={projectPath(p)}>{p.name} <span aria-hidden="true">↗</span></a></h3>
+      <p>{p.description}</p>
+      {p.highlights.slice(0, caseDetails[slug(p.name)]?.benchmarks ? 2 : 1).map(h =>
+        <p className="result" key={h.value}><strong>{h.value}</strong> {h.label}</p>)}
+    </article>
+  )}</div>;
 }
 function readingMinutes(article) {
   const words=article.sections.flatMap(s=>s.paragraphs).join(' ').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').trim().split(/\s+/).length;
@@ -38,10 +46,42 @@ export function ProjectMedia({project, compact=false}) {
   if (!images.length) return null;
   return <div className={'personal-gallery'+(compact?' compact':'')}>{(compact?images.slice(0,1):images).map(img=><figure key={img.src}><a href={img.src} target="_blank" rel="noopener noreferrer"><img src={img.src} alt={img.alt} loading="lazy" decoding="async"/></a><figcaption>{img.alt}</figcaption></figure>)}</div>;
 }
+function Measurements({rows}) {
+  return <>
+    <p>Local medians on an Apple M4 using MPS and float32 DistilGPT2. I excluded HTTP and tokenization. The generation test also excludes loading, and the fixed batch bypasses the scheduler.</p>
+    <table className="measurements">
+      <caption>Generation time, aggregate throughput, request completion and prefill</caption>
+      <thead><tr><th>Comparison</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>{rows.map(([script, label, before, after, sample]) =>
+        <tr key={script}>
+          <th scope="row">{engineSnapshot ? <Out href={engineSnapshot + '/benchmarks/' + script + '.py'}>{label}</Out> : label}
+            <small>{sample}</small></th>
+          <td>{before}</td><td>{after}</td>
+        </tr>)}</tbody>
+    </table>
+    <p>For generation and batching I checked output token IDs against the reference runs. The prefix test checks only the first predicted token.</p>
+    <details className="reproduce"><summary>Reproduce the measurements</summary>
+      <p>From the engine repository at commit <code>fafb4a4</code>, with dependencies installed and DistilGPT2 available on an MPS Mac, run</p>
+      <pre>{rows.map(([script]) => 'python -m benchmarks.' + script + (script === 'cache' ? ' --device mps --runs 10' : '')).join('\n') + '\npython -m benchmarks.http'}</pre>
+      <p>At this revision all 33 tests passed locally, including the real-model and HTTP tests.</p>
+      <pre>RUN_HTTP_TESTS=1 RUN_MODEL_TESTS=1 python -m pytest -q</pre>
+    </details>
+  </>;
+}
+
 export function ProjectCaseStudy({project}) {
   const detail=caseDetails[slug(project.name)];
   const related=articles.filter(a=>a.project===slug(project.name));
-  return <article className="personal-article"><a className="personal-back" href="/work">← All work</a><PageHeading title={project.name} description={project.subtitle}/><p className="personal-meta">{project.period}</p><p>{project.description}</p><div className="project-links">{project.github&&<Out href={project.github}>Source code</Out>}{project.demo&&<Out href={project.demo}>Live demo</Out>}{project.walkthrough&&<Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}</div><ProjectMedia project={project}/><h2>How it works</h2><p>{detail?.architecture}</p><h2>Engineering decisions</h2><ul className="detail-list">{project.points.map(p=><li key={p}>{p}</li>)}</ul><h2>Results and evidence</h2><dl className="project-highlights">{project.highlights.map(h=><div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>)}</dl><div className="project-links">{project.technicalLinks.map(l=><Out key={l.url} href={l.url}>{l.label}</Out>)}</div><h2>Limitations</h2><p>{detail?.limitation}</p><h2>Technology</h2><div className="tags">{project.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div>{related.length>0&&<><h2>Related writing</h2><div className="personal-list">{related.map(a=><div className="personal-list-item" key={a.slug}><a href={articlePath(a)}>{a.title} ↗</a></div>)}</div></>}</article>;
+  return <article className="personal-article"><a className="personal-back" href="/work">← All work</a><PageHeading title={project.name} description={project.subtitle}/><p className="personal-meta">{project.period}</p><p>{project.description}</p><div className="project-links">{project.github&&<Out href={project.github}>Source code</Out>}{project.demo&&<Out href={project.demo}>Live demo</Out>}{project.walkthrough&&<Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}</div><ProjectMedia project={project}/><h2>How it works</h2><p>{detail?.architecture}</p>
+    {detail?.flow && <figure className="request-flow">
+      <ol>{detail.flow.map(step => <li key={step}>{step}</li>)}</ol>
+      <figcaption>The scheduler checks a shared LRU prefix cache before prefill. Prometheus tracks queue depth, cache hits and token timings.</figcaption>
+    </figure>}
+    {detail?.reasoning && <p>{detail.reasoning}</p>}
+    <h2>Engineering decisions</h2><ul className="detail-list">{project.points.map(p=><li key={p}>{p}</li>)}</ul><h2>Results and evidence</h2><dl className="project-highlights">{project.highlights.map(h=><div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>)}</dl>
+    {detail?.benchmarks && <Measurements rows={detail.benchmarks}/>}
+    {detail?.measurement && <><h2>What happened over HTTP?</h2><p>{detail.measurement}</p></>}
+    <div className="project-links">{project.technicalLinks.map(l=><Out key={l.url} href={l.url}>{l.label}</Out>)}</div><h2>Limitations</h2><p>{detail?.limitation}</p><h2>Next step</h2><p>{detail?.next}</p><h2>Technology</h2><div className="tags">{project.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div>{related.length>0&&<><h2>Related writing</h2><div className="personal-list">{related.map(a=><div className="personal-list-item" key={a.slug}><a href={articlePath(a)}>{a.title} ↗</a></div>)}</div></>}</article>;
 }
 // Limited inline formatting for authored text; no raw HTML injection.
 function ArticleText({value}) {
@@ -62,7 +102,7 @@ function ArticleFigure({media}) {
       <iframe title={media.caption} src={'https://www.youtube-nocookie.com/embed/'+media.video+'?autoplay=1'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/> :
       <button className="article-video-play" type="button" aria-label={'Play '+media.caption} onClick={()=>setPlaying(true)}>{!failed && <img src={'https://i.ytimg.com/vi/'+media.video+'/hqdefault.jpg'} alt="" loading="lazy" onError={()=>setFailed(true)}/>}<span className="article-play-label">▶ Play video</span></button>}
     </div> : !failed && <a href={media.source} target="_blank" rel="noopener noreferrer"><img className="article-photo" src={media.src} alt={media.alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/></a>}
-    <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.licenseUrl && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">License</a></>}</span></figcaption>
+    <figcaption>{media.caption} <span><a href={media.source} target="_blank" rel="noopener noreferrer">{media.credit}</a>{media.licenseUrl && <> · <a href={media.licenseUrl} target="_blank" rel="noopener noreferrer">{media.license}</a></>}</span></figcaption>
   </figure>;
 }
 export function ArticlePage({article}) {
@@ -121,29 +161,15 @@ function Music({compact=false}) {
     </>}
   </div>;
 }
-function ChessAvatar({src}) {
-  const [failed,setFailed]=useState(false);
-  return <span className="personal-chess-avatar">{src && !failed ? <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/> : <span aria-hidden="true">♞</span>}</span>;
-}
-function Chess({compact=false}) {
-  const chess=personal.chess;
-  const [data,setData]=useState(()=>readChessCache(chess.username));
-  useEffect(()=>{
-    if (!chess.username) return;
-    let active=true;
-    loadChessProfile(chess.username).then(value=>{if(active && value) setData(value);}).catch(()=>{});
-    return ()=>{active=false;};
-  },[chess.username]);
-  const ratings=data?.ratings || [];
+function Chess() {
+  const chess = personal.chess;
   return <div className="personal-hobby personal-chess">
     <div className="personal-hobby-heading">
-      <ChessAvatar key={data?.avatar || 'default'} src={data?.avatar}/>
+      <span className="personal-chess-avatar" aria-hidden="true">♞</span>
       <div><h3>On the Board</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
-    {ratings.length>0 && <dl className="personal-chess-ratings">{ratings.map(r=><div key={r.label}><dt>{r.label}</dt><dd>{r.rating}</dd></div>)}</dl>}
     {chess.milestone && <div className="personal-streak"><span className="personal-streak-mark" aria-hidden="true">✦</span><div><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div></div>}
-    {!compact && data?.fetchedAt && ratings.length>0 && <p className="personal-meta">Ratings fetched {noteDate(data.fetchedAt.slice(0,10))}.</p>}
   </div>;
 }
 function noteExcerpt(text, limit=150) {
@@ -214,7 +240,7 @@ function PersonalArchive() {
   </section>;
 }
 export function NowPreview() {
-  return <><div className="personal-hobbies personal-home-hobbies"><Music compact/><Chess compact/></div><Interests compact/></>;
+  return <><div className="personal-hobbies personal-home-hobbies"><Music compact/><Chess/></div><Interests compact/></>;
 }
 export function NowPage() {
   return <div className="personal-now">
