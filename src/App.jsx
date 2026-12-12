@@ -78,10 +78,10 @@ function Tags({ items }) {
 
 const internshipIcons = {
   'REST APIs': <><path d="m7 7-4 5 4 5M17 7l4 5-4 5M14 4 10 20"/></>,
-  SQL: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></>,
-  Authentication: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
+  PostgreSQL: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></>,
+  Concurrency: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
   Testing: <><path d="m5 12 4 4L19 6"/><path d="M12 2a10 10 0 1 0 10 10"/></>,
-  Backend: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M7 6h.01M11 6h.01M8 14l-2 2 2 2M16 14l2 2-2 2"/></>,
+  Reliability: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M7 6h.01M11 6h.01M8 14l-2 2 2 2M16 14l2 2-2 2"/></>,
 };
 
 function InternshipStack({ items }) {
@@ -205,7 +205,7 @@ function App({ url = window.location.pathname }) {
   const theme = chosenTheme ?? initialTheme;
   const [searchOpen, setSearchOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [expandedExperience, setExpandedExperience] = useState(() => new Set());
+  const [expandedExperience, setExpandedExperience] = useState(() => new Set(experience.map(job => job.company)));
   function toggleExperience(name) {
     setExpandedExperience(previous => {
       const next = new Set(previous);
@@ -244,12 +244,12 @@ function App({ url = window.location.pathname }) {
         <section className="section">
           <div className="section-bar"><h2 className="section-title">Selected work</h2><a href="/work">All work →</a></div>
           <ProjectList projects={projects} featured/>
-          <p className="internship-note">I worked on catalog search and PostgreSQL queries as a <a href="/work#experience">Software Developer Intern at E-Sutra</a> in summer 2026.</p>
+          <p className="internship-note">During my <a href="/work#experience">backend and platform internship at E-Sutra</a>, I cut p99 API latency by 63% and increased throughput to 3.2× the baseline.</p>
         </section>
         {articles.length > 0 && <Section title="Writing"><WritingList limit={3}/><a className="personal-more" href="/writing">All writing <Icon name="arrow" size={13}/></a></Section>}
         <Section title="Lately"><NowPreview/><a className="personal-more" href="/lately">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
       </> : path === '/work' ? <>
-        <PageHeading title="Work" description="I work mostly in Java and Python. Last summer I worked on catalog search at E-Sutra Technologies.">
+        <PageHeading title="Work" description="I work mostly in Java and Python. At E-Sutra Technologies, I made search and order APIs faster and built inventory workflows that handle concurrent updates safely.">
           <a className="experience-link" href="#experience">View experience ↓</a>
         </PageHeading>
         <Section title="Projects" count={projects.length} id="projects"><ProjectList projects={projects}/></Section>
@@ -260,7 +260,7 @@ function App({ url = window.location.pathname }) {
           <button type="button" className="entry-toggle entry-top" aria-expanded={expanded} aria-controls={panelId} onClick={() => toggleExperience(job.company)}>
             <OrganizationLogo name={job.company} initials={job.initials} src={job.logo}/>
             <span className="entry-heading"><span className="entry-company">{job.company}</span><span className="entry-subtitle">{job.title}</span></span>
-            <span className="entry-period-summary">{job.period}</span>
+            <span className="entry-period-summary">{job.period}<br/>{job.location}</span>
             <Icon className={'expand-chevron ' + (expanded ? 'is-expanded' : '')} name="chevron" size={17}/>
           </button>
           <div id={panelId} hidden={!expanded} className="entry-expandable">
@@ -275,7 +275,7 @@ function App({ url = window.location.pathname }) {
       : path === '/lately' ? <><PageHeading title="Lately" description="A snapshot of what I'm interested in these days."/><NowPage/></>
       : path === '/about' ? <><PageHeading title="About" description="A little more about me."/><Section title="Overview">
         <div className="overview-card">
-          <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former Software Developer Intern <span className="subtle">@ E-Sutra Technologies</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
+          <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former {experience[0].title} <span className="subtle">@ {experience[0].company}</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
           <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div></div>
         </div>
       </Section><Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section><Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section><Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section></>

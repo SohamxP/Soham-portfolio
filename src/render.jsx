@@ -6,7 +6,7 @@ import { publishedArticles, projectPath, articlePath } from './personalContent';
 const origin = 'https://sohampanchal.dev';
 const routes = [
   ['/', 'Soham Panchal', 'Computer Science at UT Arlington. I build backend systems, search tools and AI infrastructure in Java and Python.'],
-  ['/work', 'Work', 'Engineering projects, benchmarks and my internship at E-Sutra Technologies.'],
+  ['/work', 'Work', 'Engineering projects, benchmarks and my backend and platform internship at E-Sutra Technologies.'],
   ['/writing', 'Writing', 'Essays and notes on chess, engineering and other interests.'],
   ['/lately', 'Lately', 'Music, chess and what I’ve been following lately.'],
   ['/about', 'About', 'My background in computer science, mathematics and tutoring at UT Arlington.'],

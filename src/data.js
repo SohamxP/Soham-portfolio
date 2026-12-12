@@ -6,7 +6,7 @@ export const profile = {
   email: 'work.panchalsoham@gmail.com',
   github: 'https://github.com/SohamxP',
   linkedin: 'https://linkedin.com/in/soham-panchal',
-  resume: import.meta.env?.VITE_RESUME_URL || '/resume.pdf',
+  resume: '/resume.pdf',
 };
 
 export const about = [
@@ -20,15 +20,17 @@ export const experience = [
     company: 'E-Sutra Technologies',
     initials: 'ES',
     logo: 'https://e-sutra.com/api/settings/logo?type=light',
-    title: 'Software Developer Intern',
+    title: 'Software Developer Intern – Backend & Platform Engineering',
     location: 'Mumbai, India',
     period: 'Jun 2026 – Aug 2026',
     points: [
-      'Reduced E-Commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
-      'Developed and optimized 10 REST API endpoints using Node.js, Express.js, and PostgreSQL, supporting search across 10+ product attributes, dynamic filtering, and server-side pagination while reducing redundant database queries by 50%.',
-      'Strengthened backend reliability through transactional account linking, rollback handling, inventory-aware cart validation, and resource-level authorization; validated 25+ functional and regression test scenarios with developers and QA engineers.',
+      'Built 10 REST API endpoints for search, inventory and orders with Node.js, Express.js and PostgreSQL. Asynchronous processing and more efficient data access cut p99 latency by 63% and increased throughput to 3.2× the baseline.',
+      'Used PostgreSQL execution plans to tune queries across 10,000+ records. Normalized the schema, applied seven migrations and added seven indexes, reducing catalog query latency by 45% and redundant queries by 50%.',
+      'Used row-level locks, atomic transactions and idempotency to handle concurrent inventory updates. Observed zero duplicate transactions across 3,000+ simulated operations.',
+      'Implemented bounded retries with exponential backoff, transaction rollbacks and resource-level authorization. Verified recovery across 12 failure scenarios.',
+      'Refactored backend services and added 40 automated unit and integration tests, raising module-level test coverage from 70% to 80%. Added structured logging to help trace failures to their cause.',
     ],
-    tags: ['REST APIs', 'SQL', 'Backend', 'Authentication', 'Testing'],
+    tags: ['REST APIs', 'PostgreSQL', 'Concurrency', 'Reliability', 'Testing'],
   },
 ];
 

@@ -926,7 +926,9 @@ main { max-width: 790px; margin: auto; }
 }
 
 .entry-period-summary {
-  font-size: 11px;
+  text-align: right;
+  line-height: 1.6;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap
 }
@@ -997,9 +999,18 @@ main { max-width: 790px; margin: auto; }
 }
 
 @media(max-width:470px) {
-  .entry-period-summary {
-    display: none
+  .entry-toggle {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    row-gap: 6px;
   }
+
+  .entry-period-summary {
+    grid-area: 2 / 2 / 3 / 4;
+    text-align: left;
+  }
+
+  .entry-toggle .expand-chevron { grid-area: 1 / 3; }
 
   .project-header-right {
     gap: 7px
