@@ -33,9 +33,20 @@ export const personal = {
       imageAlt: 'Official FIDE World Chess Championship 2026 promotional video thumbnail',
       imageCredit: 'FIDE chess · official promo',
       imageSource: 'https://www.youtube.com/watch?v=ZBkJIHUPevM',
+      archivedAt: '2026-12-11',
       // Add your own dated thoughts here. Newest entries appear first.
       updates: [],
     },
+    {
+      title: 'GRANDMASTERS',
+      detail: 'Magnus Carlsen, Freestyle Chess & the battle for chess\'s future',
+      url: 'https://www.grandmastersdoc.com/',
+      category: 'Watching',
+      image: 'https://marketing.chess.com/grand-master-splash/synopsis-imgv2.jpg',
+      imageAlt: 'Official Grandmasters 2026 documentary theatrical trailer thumbnail',
+      imageCredit: 'Chess.com · official trailer',
+      imageSource: 'https://www.youtube.com/watch?v=QJ411MMkf7o',
+    }
   ],
   music: {
     // Add a new current track first; set archivedAt on an old one to preserve it.
