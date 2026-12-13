@@ -52,7 +52,7 @@ test('featured projects, mobile navigation and keyboard search', async ({page}) 
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
-  await expect(page.locator('table')).toContainText('159.26 ms');
+  await expect(page.locator('.comparison').first()).toContainText('152.40 ms');
   await page.goto('/writing/rise-of-indian-chess');
   await expect(page.locator('h1')).toContainText('Indian Chess');
 });
@@ -73,9 +73,27 @@ for (const theme of ['light', 'dark']) {
         await expect(chess.locator('dd')).toHaveText([/^\d+$/, /^\d+$/, /^\d+$/]);
         await expect(chess).toContainText('Ratings as of');
       }
-      for (const width of [320,375,768,1440]) {
+      for (const width of [320,375,550,768,1440]) {
         await page.setViewportSize({width,height:900});
         expect(await page.evaluate(() => document.documentElement.scrollWidth),route).toBeLessThanOrEqual(width);
+        if (route.startsWith('/work/')) {
+          const gallery = await page.locator('.personal-gallery figure').evaluateAll(figures =>
+            figures.map(figure => {
+              const image = figure.querySelector('img').getBoundingClientRect();
+              const caption = figure.querySelector('figcaption').getBoundingClientRect();
+              return { height: image.height, top: image.top, caption: caption.top, bottom: caption.bottom };
+            })
+          );
+          expect(gallery.length, route).toBeGreaterThan(1);
+          for (const [index, item] of gallery.entries()) {
+            expect(Math.abs(item.height - gallery[0].height), route).toBeLessThan(1);
+            if (width > 600) {
+              expect(Math.abs(item.caption - gallery[0].caption), route).toBeLessThan(1);
+            } else if (index) {
+              expect(item.top, route).toBeGreaterThan(gallery[index - 1].bottom);
+            }
+          }
+        }
       }
       const audit = await new AxeBuilder({page}).analyze();
       expect.soft(audit.violations.map(v => [v.id,v.nodes[0].target]),route).toEqual([]);
@@ -110,7 +128,7 @@ test('music videos load on request and favorites stay separate from On repeat', 
   for (const title of ['RED', 'SAJKE']) {
     await expect(favorites.getByRole('button', {name: new RegExp('Play ' + title)})).toBeVisible();
   }
-  await expect(page.getByRole('link', {name:/Explore PlySense/})).toHaveAttribute('href','/work/plysense');
+  await expect(page.getByRole('link', {name:/inference engine case study/i})).toHaveAttribute('href','/work/llm-inference-engine');
 });
 
 test('daily refresh preserves the last complete ratings on upstream failure', async () => {
@@ -121,6 +139,8 @@ test('daily refresh preserves the last complete ratings on upstream failure', as
     get: async () => saved,
     setJSON: async (_, value) => { saved = value; },
   };
+  expect(await readRatings(store)).toEqual(fallbackRatings);
+  saved = { ...fallbackRatings, asOf: '2020-01-01' };
   expect(await readRatings(store)).toEqual(fallbackRatings);
   const stats = {
     chess_rapid: { last: { rating: 1950 } },
@@ -143,7 +163,56 @@ test('ratings update on both pages independently of the dated streak', async ({p
     await page.goto(path);
     await expect(page.locator('.personal-chess dd')).toHaveText(['1950','1700','1900']);
     await expect(page.locator('.personal-chess time')).toHaveText('Feb 1, 2099');
-    await expect(page.locator('.personal-streak')).not.toContainText('2099');
+    await expect(page.locator('.personal-streak')).toContainText('219-day streakAs of Dec 12, 2026');
     await expect(page.locator('footer')).toContainText('This site is not affiliated with Chess.com.');
   }
+});
+
+test('case studies link out on demand and separate MPS from warm HTTP results', async ({page}) => {
+  const serviceRequests = [];
+  page.on('request', req => {
+    if (new URL(req.url()).hostname === 'inference.sohampanchal.dev') serviceRequests.push(req.url());
+  });
+  await page.goto('/');
+  const rows = page.locator('.featured-work article');
+  await expect(rows.locator('h3')).toHaveText([/LLM Inference Engine/, /PlySense/, /CampusAI/]);
+  for (const [i, slug] of ['llm-inference-engine','plysense','campusai'].entries()) {
+    const links = rows.nth(i).locator('.project-links');
+    await expect(links.getByText(/Case study/)).toHaveAttribute('href', '/work/' + slug);
+    await expect(links.getByText(/GitHub/)).toHaveAttribute('href', 'https://github.com/SohamxP/' + ['llm-inference-engine','chess-engine','campus-ai'][i]);
+    await expect(links.getByText(/Live demo/)).toHaveAttribute('href', ['https://inference.sohampanchal.dev/', 'https://plysense.sohampanchal.dev/', 'https://campusai.sohampanchal.dev'][i]);
+  }
+  await rows.first().getByText('Case study →').click();
+  await expect(page.getByRole('heading',{name:/Local benchmarks · Apple M4/})).toBeVisible();
+  await expect(page.locator('.comparison .bar-row span:last-child')).toHaveText([
+    '702.53 ms','152.40 ms','350.46 ms','116.24 ms','210.28 tokens/s','616.08 tokens/s','43.56 ms','6.86 ms',
+  ]);
+  await expect(page.locator('.comparison figcaption span')).toHaveText(['78.31% lower · 4.61× faster','66.83% lower','2.93× baseline','84.25% lower']);
+  await expect(page.getByRole('heading',{name:/Cloud Run CPU/})).toBeVisible();
+  await expect(page.locator('.measurements tbody tr > *')).toHaveText([
+    '6','96.81','593.54','26.96','48','139.36','638.95','25.04','192','303.11','896.00','17.86',
+  ]);
+  expect(serviceRequests).toEqual([]);
+});
+
+test('résumé opens and downloads the same PDF', async ({page,request}) => {
+  const pdf = readFileSync('public/resume.pdf');
+  const response = await request.get('/resume.pdf');
+  expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).equals(pdf)).toBe(true);
+  for (const route of ['/', '/about', '/work']) {
+    await page.goto(route);
+    await expect(page.locator('a[href="/resume.pdf"][target="_blank"]')).toBeVisible();
+  }
+  const download = page.waitForEvent('download');
+  await page.getByText(/Download PDF/).click();
+  expect(readFileSync(await (await download).path()).equals(pdf)).toBe(true);
+  await page.goto('/');
+  await expect(page.locator('.contacts .primary')).toHaveAttribute('href','/resume.pdf');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('resume');
+  await expect(page.getByRole('option')).toContainText('View Résumé');
+  const opened = page.context().waitForEvent('page');
+  await page.keyboard.press('Enter');
+  await expect(await opened).toHaveURL(/\/resume\.pdf$/);
 });

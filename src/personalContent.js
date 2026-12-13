@@ -8,15 +8,15 @@ export const articlePath = a => '/writing/' + a.slug;
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
   building: {
-    note: 'I’m working on optimizing PlySense so the chess engine can find moves faster. I’m also constantly updating this website.',
-    url: '/work/plysense',
-    label: 'Explore PlySense',
+    note: 'I recently finished building and deploying a custom LLM inference engine. I tested how KV caching, continuous batching and request scheduling affect how long people wait for a response. I’m especially interested in how to keep those systems fast and reliable when several requests arrive at once.',
+    url: '/work/llm-inference-engine',
+    label: 'Read the inference engine case study',
   },
   // Add links you genuinely want to share; the section is hidden while empty.
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username,
-    // Historical milestone, not a current streak counter.
+    // App activity includes puzzles. Completed games alone cannot verify this milestone.
     milestone: { days: 219, asOf: 'Dec 12, 2026' },
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
@@ -79,20 +79,40 @@ export const publishedArticles = articles.filter(a =>
 );
 export const caseDetails = {
   'llm-inference-engine': {
-    architecture: 'How can one model handle several prompts without making every short request wait for the longest one? Transformers provides the tokenizer, pretrained weights, attention and KV tensors. I wrote the decoding loop, queue, batching and cancellation logic, and the FastAPI streaming interface.',
-    measurement: 'Throughput peaked at four requests in my loopback HTTP test. With eight requests, half had to wait. Median throughput fell from 613 to 448 tokens/s and p95 time to first token rose from 20 to 475 ms across ten bursts per setting.',
+    architecture: 'Hugging Face Transformers supplies the pretrained DistilGPT2 weights (81,912,576 parameters), tokenizer and attention implementation. PyTorch runs the model. I wrote the autoregressive decoding loop, scheduler, cache management, cancellation and HTTP streaming.',
     benchmarks: [
-      ['cache', 'KV cache off → on', '730.40 ms', '159.26 ms', '10 paired runs · 192 in, 32 out'],
-      ['batch', 'Serial → batch of 4', '201 tok/s', '603 tok/s', '6 runs per mode · up to 32 out each'],
-      ['continuous', 'Wait → refill slots', '371 ms', '134 ms', '6 runs per policy · 8 mixed lengths'],
-      ['prefix', 'Disabled → warm prefix', '42.51 ms', '6.94 ms', '9 runs · 768 shared tokens'],
+      {
+        script: 'cache', metric: 'Median generation latency', change: '78.31% lower · 4.61× faster',
+        labels: ['Uncached', 'KV cache'], values: [702.53, 152.40], unit: 'ms',
+        workload: '192 input and 32 output tokens. Ten measured runs per mode, excluding model loading.',
+      },
+      {
+        script: 'continuous', metric: 'Median request completion', change: '66.83% lower',
+        labels: ['Fixed admission', 'Continuous'], values: [350.46, 116.24], unit: 'ms',
+        workload: 'Eight simultaneous requests of mixed lengths. Six bursts per policy yielded 48 request timings each. The median time to finish the entire burst fell from 409.32 to 366.83 ms. This mix favors early admission.',
+      },
+      {
+        script: 'batch', metric: 'Median aggregate throughput', change: '2.93× baseline',
+        labels: ['Serial', 'Batch of four'], values: [210.28, 616.08], unit: 'tokens/s',
+        workload: '6, 12, 24 and 48 input tokens, up to 32 output tokens each. Six runs per configuration without the scheduler. This measures all four requests together.',
+      },
+      {
+        script: 'prefix', metric: 'Median warm-prefix TTFT', change: '84.25% lower',
+        labels: ['Disabled', 'Warm hit'], values: [43.56, 6.86], unit: 'ms',
+        workload: 'A shared prefix of 768 tokens followed by one changing token. Nine runs per mode timed prefill through delivery of the first predicted token to the scheduler, excluding queueing and network time.',
+      },
     ],
-    limitation: 'One process serves one dense GPT-2 model with a 1,024-token context. A full queue returns HTTP 503. The prefix cache is shared across clients, and the server has no authentication or per-client rate limits. I keep it local.',
+    warmRequests: [
+      [6, 96.81, 593.54, 26.96],
+      [48, 139.36, 638.95, 25.04],
+      [192, 303.11, 896.00, 17.86],
+    ],
+    limitation: 'One process serves one model. Warm samples say little about cold starts or sustained multi-user traffic. The local GPU tests isolate individual optimizations and cannot predict the timing of a public CPU request.',
     next: 'I’d measure the gaps between streamed tokens when long prompts arrive, then test whether splitting prefill into smaller chunks helps.',
   },
   plysense: { next: "Compare deeper searches on a wider set of positions.", reasoning: "I wrote the Java engine to experiment with search. For reviewing mistakes I wanted an independent evaluator, so Stockfish runs in the browser.", architecture: 'The React board sends moves to a Spring Boot API backed by my Java search engine. Browser-local Stockfish WebAssembly, Web Workers and IndexedDB support analysis and practice.', limitation: 'The search benchmark covers three positions at depth 2. It does not establish deeper-search performance or an increase in player rating. Browser-local analysis is not cross-device synchronization.' },
   campusai: { next: "Expand the labeled query set and evaluate whether answers cite the right passages.", reasoning: "Scoring fewer candidates saves time, but a relevant passage dropped before reranking cannot be recovered.", architecture: 'CampusAI indexes course PDFs in PostgreSQL with pgvector. It combines keyword and vector search results, reranks the most promising passages and streams an answer with sources.', limitation: 'The retrieval evaluation is limited to 24 labeled queries. The recorded CI and controlled reliability checks do not establish production capacity or answer quality on all documents.' },
-  'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "If one guest books June 3–6 and another asks for June 5–7, both requests might initially see an empty room. The overlap check and reservation write belong in one serializable transaction.", architecture: 'The React Native app calls an Express API that manages bookings in PostgreSQL through Prisma. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
+  'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "The form can flag a conflict with an existing reservation. But if two guests check the same dates at the same time, both might see an available room. I run the overlap check and the reservation write in one serializable transaction.", architecture: 'The React Native app calls an Express API that manages bookings in PostgreSQL through Prisma. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
   ridewise: { next: "Compare prediction errors by neighborhood and time of day.", reasoning: "I held out later rides so the model had to predict future trips using earlier data. A random split would mix those time periods.", architecture: 'The Android app sends a route to a FastAPI service. Separate XGBoost models estimate fares for each provider using historical trips and route data.', limitation: 'Predictions are historical NYC fare estimates, not live Uber or Lyft quotes. Outside the NYC model coverage, routing is available without fare prediction.' },
 };
 export const screenshots = {
@@ -105,8 +125,13 @@ export const screenshots = {
     { src: '/campusai-flashcards.png', width: 1440, height: 930, alt: 'A sample flashcard on shortest paths with a reference to page 7 of the course material.' },
   ],
   'llm-inference-engine': [
-    { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1250, height: 810, alt: 'Inference Lab streaming a 32-token completion with first-token latency and throughput.' },
-    { src: '/inference-cache.png', width: 1250, height: 810, alt: 'Repeating the prompt produced one cache hit and reused 64 tokens.' },
+    { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1280, height: 840, alt: 'Public playground after one 32-token CPU response. The timings shown are for this request alone.' },
+    { src: '/inference-cache.png', width: 1250, height: 810, alt: 'Local Metrics view from an earlier build. Repeating a prompt reused 64 tokens in one cache hit. Public prefix reuse is off.' },
+  ],
+  'hotel-management-platform': [
+    { src: '/hotel-rooms.png', thumbnail: '/thumbs/hotel-rooms.jpg', width: 1460, height: 1964, alt: 'Local demo dashboard showing 48 available rooms and two blocked rooms.' },
+    { src: '/hotel-conflict.png', width: 952, height: 1372, alt: 'Room 90405 is already booked for March 22–26, blocking March 23–25.' },
+    { src: '/hotel-billing.png', width: 1460, height: 1964, alt: 'Simulated bill for room 90405 with a $900 room charge and $130 in services.' },
   ],
   ridewise: [
     { src: '/ridewise-compare.png', thumbnail: '/thumbs/ridewise-compare.jpg', width: 423, height: 900, alt: 'Estimated fares from Times Square to JFK.' },

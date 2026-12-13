@@ -2,8 +2,8 @@ export const username = 'ReheSoham';
 
 // Used in pre-rendered HTML, offline, and before the first scheduled run.
 export const fallbackRatings = {
-  asOf: '2026-12-12',
-  ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1892 },
+  asOf: '2026-12-13',
+  ratings: { Rapid: 1935, Blitz: 1680, Bullet: 1892 },
 };
 
 export function isSnapshot(value) {

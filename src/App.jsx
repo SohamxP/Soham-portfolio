@@ -78,7 +78,7 @@ function Tags({ items }) {
 
 const internshipIcons = {
   'REST APIs': <><path d="m7 7-4 5 4 5M17 7l4 5-4 5M14 4 10 20"/></>,
-  PostgreSQL: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></>,
+  PostgreSQL: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></>,
   Concurrency: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></>,
   Testing: <><path d="m5 12 4 4L19 6"/><path d="M12 2a10 10 0 1 0 10 10"/></>,
   Reliability: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M7 6h.01M11 6h.01M8 14l-2 2 2 2M16 14l2 2-2 2"/></>,
@@ -139,7 +139,7 @@ const searchItems = [
   { name: 'Education', hint: 'University of Texas at Arlington', url: '/about#education' },
   { name: 'Stack', hint: 'Technologies I work with', url: '/work#stack' },
   { name: 'GitHub Contributions', hint: 'My activity on GitHub', url: '/work#contributions' },
-  { name: 'View Resume', hint: 'Open PDF', url: profile.resume, external: true },
+  { name: 'View Résumé', hint: 'Open resume PDF', url: profile.resume, external: true },
   { name: 'Email Me', hint: profile.email, url: `mailto:${profile.email}`, external: true },
 ];
 
@@ -229,12 +229,12 @@ function App({ url = window.location.pathname }) {
       {path === '/' ? <>
         <header className="intro" id="overview">
           <div className="intro-copy">
-            <p className="identity-role">UT Arlington · Computer Science · May 2028</p>
+            <p className="identity-role">{profile.headline}</p>
             <h1>Hey, I’m Soham.</h1>
-            <p className="tagline">I build backend systems, search tools and AI infrastructure in Java and Python. I like finding out where things slow down and testing what makes them faster.</p>
+            <p className="tagline">{profile.tagline}</p>
             <div className="contacts">
-              <a className="primary" href={`mailto:${profile.email}`}><Icon name="mail" size={14}/>Email me</a>
-              <ExternalLink className="outline" href={profile.resume}><Icon name="file" size={14}/>Résumé</ExternalLink>
+              <ExternalLink className="primary" href={profile.resume}><Icon name="file" size={14}/>Résumé</ExternalLink>
+              <a className="outline" href={`mailto:${profile.email}`}><Icon name="mail" size={14}/>Email me</a>
               <ExternalLink href={profile.github}>GitHub ↗</ExternalLink>
               <ExternalLink href={profile.linkedin}>LinkedIn ↗</ExternalLink>
             </div>
@@ -250,7 +250,11 @@ function App({ url = window.location.pathname }) {
         <Section title="Lately"><NowPreview/><a className="personal-more" href="/lately">More about what I'm up to <Icon name="arrow" size={13}/></a></Section>
       </> : path === '/work' ? <>
         <PageHeading title="Work" description="I work mostly in Java and Python. At E-Sutra Technologies, I made search and order APIs faster and built inventory workflows that handle concurrent updates safely.">
-          <a className="experience-link" href="#experience">View experience ↓</a>
+          <div className="project-links">
+            <a className="experience-link" href="#experience">View experience ↓</a>
+            <ExternalLink href={profile.resume}>Résumé ↗</ExternalLink>
+            <a href={profile.resume} download="Soham-Panchal-Resume.pdf">Download PDF ↓</a>
+          </div>
         </PageHeading>
         <Section title="Projects" count={projects.length} id="projects"><ProjectList projects={projects}/></Section>
         <Section title="Experience" id="experience">{experience.map(job => {
@@ -278,7 +282,7 @@ function App({ url = window.location.pathname }) {
           <div className="overview-roles"><div className="overview-row"><span className="overview-icon"><Icon name="terminal" size={17}/></span><span>Former {experience[0].title} <span className="subtle">@ {experience[0].company}</span></span></div><div className="overview-row"><span className="overview-icon"><Icon name="file" size={17}/></span><span>Computer Science · Mathematics Minor <span className="subtle">@ UT Arlington</span></span></div></div>
           <div className="overview-details"><div><Icon name="map" size={15}/><span>{profile.location}</span></div><div><Icon name="mail" size={15}/><button type="button" className="inline-button" onClick={copyEmail} title="Copy email address">{copied ? 'Email copied!' : profile.email} {copied && <Icon name="check" size={14}/>}</button></div></div>
         </div>
-      </Section><Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section><Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section><Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Resume <Icon name="arrow" size={13}/></ExternalLink></div></Section></>
+      </Section><Section title="About" id="about"><div className="about-prose">{about.map(item => <p key={item}>{item}</p>)}</div></Section><Section title="Education" id="education"><article className="entry"><div className="entry-top"><OrganizationLogo name={education.school} initials={education.initials} src={education.logo} school/><div className="entry-heading"><h3>{education.school}</h3><p>{education.degree}</p></div></div><div className="facts"><div><span>Period</span><strong>{education.period}</strong></div><div><span>Location</span><strong>{education.location}</strong></div></div><ul className="detail-list"><li>{education.details[0]}</li><li>Honors College — {education.honorsTrack}</li>{education.details.slice(1).map(point => <li key={point}>{point}</li>)}</ul><div className="coursework"><h4>Academic Honors</h4><Tags items={education.honors}/></div><div className="coursework"><h4>Relevant Coursework</h4><Tags items={education.coursework}/></div><EducationRecognition recognition={education.recognition}/></article></Section><Section title="Social Links"><div className="socials"><ExternalLink href={profile.github} className="social-link"><Icon name="github" size={17}/>GitHub <Icon name="arrow" size={13}/></ExternalLink><ExternalLink href={profile.linkedin} className="social-link"><Icon name="linkedin" size={17}/>LinkedIn <Icon name="arrow" size={13}/></ExternalLink><a className="social-link" href={`mailto:${profile.email}`}><Icon name="mail" size={17}/>Email <Icon name="arrow" size={13}/></a><ExternalLink href={profile.resume} className="social-link"><Icon name="file" size={17}/>Résumé <Icon name="arrow" size={13}/></ExternalLink></div></Section></>
       : path.startsWith('/work/') && projects.some(p => projectPath(p) === path) ? <ProjectCaseStudy project={projects.find(p => projectPath(p) === path)}/>
       : path.startsWith('/writing/') && articles.some(a => articlePath(a) === path) ? <ArticlePage article={articles.find(a => articlePath(a) === path)}/>
       : <PageHeading title="Page not found" description="This page doesn't exist."><a className="personal-more" href="/">Back home</a></PageHeading>}
