@@ -1,3 +1,4 @@
+import { username } from './chessRatings.js';
 import { candidatesArticle } from './articles/candidates';
 
 export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -14,11 +15,7 @@ export const personal = {
   // Add links you genuinely want to share; the section is hidden while empty.
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
-    username: 'ReheSoham',
-    snapshot: {
-      asOf: 'Dec 12, 2026',
-      ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1892 },
-    },
+    username,
     // Historical milestone, not a current streak counter.
     milestone: { days: 219, asOf: 'Dec 12, 2026' },
   },

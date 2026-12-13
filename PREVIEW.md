@@ -4,7 +4,13 @@ Run `npm run dev` for live edits. Check the current branch and local changes bef
 
 ## Personal updates
 
-Edit `personal` in `src/personalContent.js`. Set `building` to null to hide the Building note. Add a song with title, artist and YouTube URL to tracks or favorites. Set `archivedAt` to a date in YYYY-MM-DD format to archive a track or interest. The finds section appears only when populated. Update the three ratings and date in `personal.chess.snapshot` together. Keep the streak date in `personal.chess.milestone` separate. The member link opens Chess.com.
+Edit `personal` in `src/personalContent.js`. Set `building` to null to hide the Building note. Add a song with title, artist and YouTube URL to tracks or favorites. Set `archivedAt` to a date in YYYY-MM-DD format to archive a track or interest. The finds section appears only when populated. The streak in `personal.chess.milestone` is dated manually.
+
+## Chess ratings
+
+The published Netlify site checks Chess.com at 12:17 UTC daily. The scheduled function saves all three ratings together in Netlify Blobs only after a successful response. Home and Lately read that snapshot on load and hourly while open. Keep the Chess.com non-affiliation statement in the footer on both pages.
+
+The Vite dev server and initial HTML use `fallbackRatings` from `src/chessRatings.js`. Update that snapshot and its date together if changing the fallback. The Netlify deploy preview can read the shared store but does not run the scheduled job. After publishing, check the update-chess-ratings function log and `/.netlify/functions/chess-ratings` after the first scheduled run.
 
 ## Writing
 

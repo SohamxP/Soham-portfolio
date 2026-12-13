@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { fallbackRatings, isSnapshot } from './chessRatings';
 import { engineSnapshot } from './data';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
@@ -178,20 +179,39 @@ function Music({compact=false}) {
 }
 function Chess() {
   const chess = personal.chess;
+  const [snapshot, setSnapshot] = useState(fallbackRatings);
+  useEffect(() => {
+    if (import.meta.env.DEV) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch('/.netlify/functions/chess-ratings', { signal: controller.signal });
+        if (!response.ok) return;
+        const latest = await response.json();
+        if (isSnapshot(latest)) setSnapshot(current => latest.asOf >= current.asOf ? latest : current);
+      } catch {
+        // Keep the last displayed ratings and their actual date.
+      }
+    }
+    load();
+    const timer = setInterval(load, 60 * 60 * 1000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, []);
   return <div className="personal-hobby personal-chess">
     <div className="personal-hobby-heading">
       <span className="personal-chess-avatar" aria-hidden="true">♞</span>
       <div><h3>On the Board</h3><p className="personal-meta">Chess.com</p></div>
     </div>
     {chess.username && <p className="chess-profile-link"><Out href={'https://www.chess.com/member/'+encodeURIComponent(chess.username)}>{chess.username}</Out></p>}
-    {chess.snapshot && <>
-      <dl className="personal-chess-ratings">
-        {Object.entries(chess.snapshot.ratings).map(([label, rating]) =>
-          <div key={label}><dt>{label}</dt><dd>{rating}</dd></div>
-        )}
-      </dl>
-      <p className="personal-meta">Ratings as of {chess.snapshot.asOf}</p>
-    </>}
+    <dl className="personal-chess-ratings">
+      {Object.keys(fallbackRatings.ratings).map(label =>
+        <div key={label}><dt>{label}</dt><dd>{snapshot.ratings[label]}</dd></div>
+      )}
+    </dl>
+    <p className="personal-meta">Ratings as of <time dateTime={snapshot.asOf}>{noteDate(snapshot.asOf)}</time></p>
     {chess.milestone && <div className="personal-streak"><span className="personal-streak-mark" aria-hidden="true">✦</span><div><strong>{chess.milestone.days}-day streak</strong><p className="personal-meta">As of {chess.milestone.asOf}</p></div></div>}
   </div>;
 }

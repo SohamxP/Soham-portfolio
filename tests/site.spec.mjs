@@ -112,3 +112,38 @@ test('music videos load on request and favorites stay separate from On repeat', 
   }
   await expect(page.getByRole('link', {name:/Explore PlySense/})).toHaveAttribute('href','/work/plysense');
 });
+
+test('daily refresh preserves the last complete ratings on upstream failure', async () => {
+  const { readRatings, refreshRatings } = await import('../netlify/lib/chess.mjs');
+  const { fallbackRatings } = await import('../src/chessRatings.js');
+  let saved;
+  const store = {
+    get: async () => saved,
+    setJSON: async (_, value) => { saved = value; },
+  };
+  expect(await readRatings(store)).toEqual(fallbackRatings);
+  const stats = {
+    chess_rapid: { last: { rating: 1950 } },
+    chess_blitz: { last: { rating: 1700 } },
+    chess_bullet: { last: { rating: 1900 } },
+  };
+  await refreshRatings(store, async () => Response.json(stats));
+  const complete = saved;
+  expect(complete.ratings).toEqual({ Rapid: 1950, Blitz: 1700, Bullet: 1900 });
+  await expect(refreshRatings(store, async () => new Response(null, {status: 429}))).rejects.toThrow('429');
+  await expect(refreshRatings(store, async () => Response.json({}))).rejects.toThrow('Incomplete');
+  expect(saved).toEqual(complete);
+});
+
+test('ratings update on both pages independently of the dated streak', async ({page}) => {
+  await page.route('**/.netlify/functions/chess-ratings', route => route.fulfill({
+    json: { asOf: '2099-02-01', ratings: {Rapid: 1950, Blitz: 1700, Bullet: 1900} },
+  }));
+  for (const path of ['/', '/lately']) {
+    await page.goto(path);
+    await expect(page.locator('.personal-chess dd')).toHaveText(['1950','1700','1900']);
+    await expect(page.locator('.personal-chess time')).toHaveText('Feb 1, 2099');
+    await expect(page.locator('.personal-streak')).not.toContainText('2099');
+    await expect(page.locator('footer')).toContainText('This site is not affiliated with Chess.com.');
+  }
+});

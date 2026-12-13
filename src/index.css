@@ -585,6 +585,9 @@ main { max-width: 790px; margin: auto; }
   margin-top: 59px;
   border-top: 1px solid var(--border);
   padding-top: 22px;
+}
+
+.footer-row {
   display: flex;
   align-items: start;
   justify-content: space-between;
@@ -810,7 +813,7 @@ main { max-width: 790px; margin: auto; }
     padding: 9px 11px
   }
 
-  .footer {
+  .footer-row {
     flex-direction: column;
     gap: 15px
   }
