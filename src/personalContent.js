@@ -16,8 +16,8 @@ export const personal = {
   chess: {
     username: 'ReheSoham',
     snapshot: {
-      asOf: 'Dec 11, 2026',
-      ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1857 },
+      asOf: 'Dec 12, 2026',
+      ratings: { Rapid: 1935, Blitz: 1687, Bullet: 1892 },
     },
     // Historical milestone, not a current streak counter.
     milestone: { days: 219, asOf: 'Dec 12, 2026' },
