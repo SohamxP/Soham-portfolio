@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { fallbackRatings } from './src/chessRatings.js'
 import react from '@vitejs/plugin-react'
 import { semanticColors, radius } from 'frappe-ui/tailwind/tokens'
 
@@ -31,6 +32,11 @@ export default defineConfig(({ isPreview }) => ({
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
         const [path, query] = req.url.split('?')
+        // Static preview has no Netlify Functions runtime.
+        if (path === '/.netlify/functions/chess-ratings') {
+          res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(fallbackRatings))
+          return
+        }
         if (path !== '/now') {
           if (/^([/][a-z0-9-]+)+$/.test(path)) req.url = path + '/index.html' + (query ? '?' + query : '')
           return next()

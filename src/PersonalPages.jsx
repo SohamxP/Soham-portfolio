@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fallbackRatings, isSnapshot } from './chessRatings';
-import { engineSnapshot } from './data';
+import { InferenceFlow, InferenceResults } from './InferenceStudy';
 import { personal, publishedArticles as articles, caseDetails, screenshots, slug, projectPath, articlePath } from './personalContent';
 
 const nav = [['Home','/'],['Work','/work'],...(articles.length ? [['Writing','/writing']] : []),['Lately','/lately'],['About','/about']];
@@ -24,17 +24,18 @@ export function ProjectList({ projects, featured = false }) {
         <div className="project-row">
           {image && <img src={image.thumbnail || image.src} alt="" width="168" height="114" loading="lazy"/>}
           <div>
-            <h3><a href={projectPath(project)}>{project.name}<span className="sr-only"> case study</span> <span aria-hidden="true">↗</span></a></h3>
+            <h3>{project.name}</h3>
             <p>{project.summary}</p>
             <p className="result">{project.result}</p>
-            <div className="tags">{project.tags.slice(0,3).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
+            <div className="tags">{project.tags.slice(0,id === 'llm-inference-engine' ? 4 : 3).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
           </div>
         </div>
-        {!featured && <div className="project-links">
-          {project.github && <Out href={project.github}>Source code</Out>}
+        <div className="project-links">
+          <a className="case-link" href={projectPath(project)} aria-label={project.name + " case study"}>Case study →</a>
           {project.demo && <Out href={project.demo}>Live demo</Out>}
+          {project.github && <Out href={project.github}>GitHub</Out>}
           {project.walkthrough && <Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}
-        </div>}
+        </div>
       </article>;
     })}
   </div>;
@@ -53,43 +54,65 @@ export function WritingList({limit}) {
   const visible=articles.filter(a=>category==='All'||a.category===category).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,limit);
   return <>{!limit && categories.length>2 && <div className="personal-filters" aria-label="Filter articles">{categories.map(c=><button key={c} type="button" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>}<div className="personal-list">{visible.map(a=><article className="personal-list-item writing-list-item" key={a.slug}><ArticleMeta article={a}/><Heading><a href={articlePath(a)}>{a.title} <span aria-hidden="true">↗</span></a></Heading><p>{a.summary}</p></article>)}</div></>;
 }
-export function ProjectMedia({project, compact=false}) {
-  const images=screenshots[slug(project.name)]||[];
-  if (!images.length) return null;
-  return <div className={'personal-gallery'+(compact?' compact':'')}>{(compact?images.slice(0,1):images).map(img=><figure key={img.src}><a href={img.src} target="_blank" rel="noopener noreferrer"><img src={img.src} width={img.width} height={img.height} alt={img.alt} loading="lazy" decoding="async"/></a><figcaption>{img.alt}</figcaption></figure>)}</div>;
+function ProjectMedia({project}) {
+  const images = screenshots[slug(project.name)];
+  if (!images?.length) return null;
+  const widest = Math.max(...images.map(img => img.width / img.height));
+  return <div className="personal-gallery" style={{ '--widest': widest }}>
+    {images.map(({src, width, height, alt}) => (
+      <figure key={src} style={{ '--ratio': width / height }}>
+        <a href={src} target="_blank" rel="noopener noreferrer">
+          <img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async"/>
+        </a>
+        <figcaption>{alt}</figcaption>
+      </figure>
+    ))}
+  </div>;
 }
-function Measurements({rows}) {
-  return <>
-    <p>Local medians on an Apple M4 using MPS and float32 DistilGPT2. I excluded HTTP and tokenization. The generation test also excludes loading, and the fixed batch bypasses the scheduler.</p>
-    <table className="measurements">
-      <caption>Generation time, aggregate throughput, request completion and prefill</caption>
-      <thead><tr><th>Comparison</th><th>Before</th><th>After</th></tr></thead>
-      <tbody>{rows.map(([script, label, before, after, sample]) =>
-        <tr key={script}>
-          <th scope="row"><Out href={engineSnapshot + '/benchmarks/' + script + '.py'}>{label}</Out>
-            <small>{sample}</small></th>
-          <td>{before}</td><td>{after}</td>
-        </tr>)}</tbody>
-    </table>
-    <p>For generation and batching I checked output token IDs against the reference runs. The prefix test checks only the first predicted token.</p>
-    <details className="reproduce"><summary>Reproduce the measurements</summary>
-      <p>From the engine repository at commit <code>fafb4a4</code>, with dependencies installed and DistilGPT2 available on an MPS Mac, run</p>
-      <pre>{rows.map(([script]) => 'python -m benchmarks.' + script + (script === 'cache' ? ' --device mps --runs 10' : '')).join('\n') + '\npython -m benchmarks.http'}</pre>
-      <p>At this revision all 33 tests passed locally, including the real-model and HTTP tests.</p>
-      <pre>RUN_HTTP_TESTS=1 RUN_MODEL_TESTS=1 python -m pytest -q</pre>
-    </details>
-  </>;
+function Highlights({project}) {
+  return <dl className="project-highlights">{project.highlights.map(h =>
+    <div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>
+  )}</dl>;
 }
 
 export function ProjectCaseStudy({project}) {
-  const detail=caseDetails[slug(project.name)];
-  const related=articles.filter(a=>a.project===slug(project.name));
-  return <article className="personal-article"><a className="personal-back" href="/work">← All work</a><PageHeading title={project.name} description={project.subtitle}/><p className="personal-meta">{project.period}</p><p>{project.description}</p><div className="project-links">{project.github&&<Out href={project.github}>Source code</Out>}{project.demo&&<Out href={project.demo}>Live demo</Out>}{project.walkthrough&&<Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}</div><ProjectMedia project={project}/><h2>How it works</h2><p>{detail?.architecture}</p>
-    {detail?.reasoning && <p>{detail.reasoning}</p>}
-    <h2>Engineering decisions</h2><ul className="detail-list">{project.points.map(p=><li key={p}>{p}</li>)}</ul><h2>Results and evidence</h2><dl className="project-highlights">{project.highlights.map(h=><div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>)}</dl>
-    {detail?.benchmarks && <Measurements rows={detail.benchmarks}/>}
-    {detail?.measurement && <><h2>What happened over HTTP?</h2><p>{detail.measurement}</p></>}
-    <div className="project-links">{project.technicalLinks.map(l=><Out key={l.url} href={l.url}>{l.label}</Out>)}</div><h2>Limitations</h2><p>{detail?.limitation}</p><h2>Next step</h2><p>{detail?.next}</p><h2>Technology</h2><div className="tags">{project.tags.map(t=><span className="tag" key={t}>{t}</span>)}</div>{related.length>0&&<><h2>Related writing</h2><div className="personal-list">{related.map(a=><div className="personal-list-item" key={a.slug}><a href={articlePath(a)}>{a.title} ↗</a></div>)}</div></>}</article>;
+  const id = slug(project.name);
+  const detail = caseDetails[id];
+  const related = articles.filter(a => a.project === id);
+  const inference = id === 'llm-inference-engine';
+  return <article className="personal-article">
+    <a className="personal-back" href="/work">← All work</a>
+    <PageHeading title={project.name} description={project.subtitle}/>
+    <p className="personal-meta">{project.period}</p>
+    <p>{project.description}</p>
+    {inference && <>
+      <p>{detail.architecture}</p>
+      <h2>Local results · Apple M4/MPS</h2>
+      <Highlights project={project}/>
+      <h2>Inference Lab</h2>
+      <p>Try a prompt, adjust the temperature and watch the text stream in. The playground shows first-token latency and throughput for your request.</p>
+    </>}
+    <div className="project-links">
+      {project.github && <Out href={project.github}>GitHub</Out>}
+      {project.demo && <Out href={project.demo}>Live demo</Out>}
+      {project.walkthrough && <Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}
+    </div>
+    <ProjectMedia project={project}/>
+    <h2>How it works</h2>
+    {inference ? <InferenceFlow/> : <p>{detail.architecture}</p>}
+    {detail.reasoning && <p>{detail.reasoning}</p>}
+    <h2>Engineering decisions</h2>
+    <ul className="detail-list">{project.points.map(p => <li key={p}>{p}</li>)}</ul>
+    {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2><Highlights project={project}/></>}
+    <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
+    <h2>Limitations</h2><p>{detail.limitation}</p>
+    <h2>Next step</h2><p>{detail.next}</p>
+    <h2>Technology</h2>
+    <div className="tags">{project.tags.map(t => <span className="tag" key={t}>{t}</span>)}</div>
+    {related.length > 0 && <><h2>Related writing</h2><div className="personal-list">{related.map(a =>
+      <div className="personal-list-item" key={a.slug}><a href={articlePath(a)}>{a.title} →</a></div>
+    )}</div></>}
+  </article>;
 }
 // Limited inline formatting for authored text; no raw HTML injection.
 function ArticleText({value}) {

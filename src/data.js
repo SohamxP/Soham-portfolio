@@ -1,7 +1,7 @@
 export const profile = {
   name: 'Soham Panchal',
-  headline: 'Software Engineer · Systems, Algorithms & AI',
-  tagline: 'I build, experiment, and learn along the way.',
+  headline: 'UT Arlington · Computer Science · May 2028',
+  tagline: 'I build backend systems, search tools and AI infrastructure in Java and Python. I like finding out where things slow down and testing what makes them faster.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
   github: 'https://github.com/SohamxP',
@@ -11,8 +11,8 @@ export const profile = {
 
 export const about = [
   "I’m a Computer Science student at UT Arlington with a minor in Mathematics. Java and Python are my strongest languages, and I enjoy building across the stack, especially when a project involves algorithms, backend systems, or applied AI.",
-  "I’m drawn to the parts of software that aren’t immediately visible: how data moves, why a system slows down, and what happens when something fails. Building a chess engine, an AI study workspace, and a ride prediction app has given me a chance to explore those questions in different ways. I like taking ideas beyond a working demo by testing them, measuring performance, and making them more reliable.",
-  "I’m curious about how intelligent systems work and how the infrastructure behind them can be improved. As a math tutor, I’ve also learned the value of breaking down complex ideas simply — something I try to bring to both engineering and collaboration.",
+  "I like finding out where time goes. In PlySense that meant looking at why the chess engine generated legal moves more than once. In my LLM Inference Engine, it meant looking at how long a short prompt waits behind a longer one. Those questions drew me to ML infrastructure and the performance of inference systems.",
+  "I’m also interested in backend reliability, especially what happens when a client disconnects or two orders compete for the same inventory. As a math tutor, I’ve learned to break problems into smaller steps and explain them clearly.",
 ];
 
 export const experience = [
@@ -63,32 +63,36 @@ export const education = {
 };
 
 const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
-export const engineSnapshot = engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd';
+export const engineSnapshot = engineRepo + '/blob/8650fbcf34aba31e0c78ab7ff69f6a14cf1d2000';
 
 export const projects = [
   {
     name: 'LLM Inference Engine',
-    summary: 'Scheduling requests and streaming tokens from a local language model.',
-    result: '78% lower median generation time with KV caching on M4 MPS · 3× throughput in a fixed batch of four',
+    summary: 'Custom inference server with continuous batching, KV caching and token streaming on Google Cloud Run.',
+    result: '78% lower median generation latency with KV caching · 2.9× aggregate throughput with fixed batching (local Apple M4/MPS)',
     featured: 1,
-    subtitle: 'Local model serving and continuous batching',
-    period: 'Dec 2026',
-    description: 'I built a local server for DistilGPT2 that schedules requests, reuses cached attention keys and values, and streams tokens as they arrive.',
+    subtitle: 'ML Infrastructure / Systems Engineering',
+    period: 'December 2026',
+    description: 'How can a short request finish quickly while longer ones are still generating? I built a FastAPI server that batches requests and streams text from DistilGPT2 on Google Cloud Run.',
     highlights: [
-      { value: '78%', label: 'Lower median generation time with KV caching on M4 MPS (192 input, 32 output tokens)' },
-      { value: '3×', label: 'Aggregate throughput with four requests in a fixed batch on MPS, excluding HTTP and scheduling' },
+      { value: '78%', label: 'Lower median generation latency with KV caching' },
+      { value: '67%', label: 'Lower median request completion latency with continuous batching' },
+      { value: '2.9×', label: 'Aggregate throughput in a fixed batch of four' },
+      { value: '84%', label: 'Lower warm-prefix time to first token (TTFT) at the scheduler' },
     ],
     points: [
-      'A short request can finish while a long one is still generating. Refilling its slot between tokens cut median completion from 371 to 134 ms in an eight-request burst designed to favor early admission.',
-      'New prompts need a first pass through the model before they can join the batch. A long prompt or a large cache copy can make an active stream wait for its next token.',
-      'A repeated 768-token prefix took 6.94 ms to process on a warm hit versus 42.51 ms with caching disabled. Each snapshot cost 27 MiB. Once the 64 MiB budget fills, the least recently used entries are evicted and those prompts need work again.',
+      'Each new token depends on the sequence so far. Keeping attention keys and values (KV) for that request lets me process just the newest token after the initial prompt pass, or prefill.',
+      'A fixed batch shares model work across prompts of different lengths. Attention masks exclude padding and each request stops independently. With fixed admission, a vacant slot can stay empty until the longest job ends.',
+      'Between tokens I select the surviving KV rows and merge in new arrivals. That gives short jobs a chance to finish sooner, but scheduling, cache copies and a long prefill can delay the next token for everyone already streaming.',
+      'Locally, even a partial match can reuse a shared prompt prefix. A 768-token snapshot takes 27 MiB of the default 64 MiB tensor budget. Least recently used snapshots drop out first, so a later request may have to recompute them.',
     ],
-    tags: ['Python', 'PyTorch', 'Transformers', 'FastAPI', 'Prometheus', 'Vue 3', 'Frappe UI'],
+    tags: ['Python', 'PyTorch', 'FastAPI', 'Google Cloud Run', 'Hugging Face Transformers', 'Docker', 'Prometheus', 'GitHub Actions', 'Vue 3', 'Frappe UI'],
+    demo: 'https://inference.sohampanchal.dev/',
     github: engineRepo,
     technicalLinks: [
       ['Scheduling', 'scheduling-and-limits'], ['Measurements', 'reproduce-measurements'],
       ['Continuous batching', 'continuous-batching'], ['Prefix cache', 'cross-request-prefix-caching'],
-      ['HTTP results', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],
+      ['Loopback HTTP', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],
     ].map(([label, anchor]) => ({ label, url: engineSnapshot + '/README.md#' + anchor })),
   },
   {
@@ -105,6 +109,7 @@ export const projects = [
       'Implemented a custom Java chess engine using iterative deepening, negamax, alpha-beta pruning, quiescence search, and history-aware transposition tables; verified legal-move generation against canonical perft benchmarks.',
       'Reduced median search latency by 24–29% by eliminating redundant legal-move generation across three depth-2 benchmarks (seven runs each), preserving identical moves, evaluation scores, and search statistics.',
       'Architected browser-local game analysis using Stockfish WebAssembly, Web Workers, and versioned IndexedDB caching, supporting resumable analysis, explainable mistake detection, and adaptive training without server-side analysis.',
+      'Migrated saved games from localStorage to IndexedDB without deleting the original archive, raising capacity from 50 to 2,000 games.',
     ],
     tags: ['Java', 'Spring Boot', 'React', 'TypeScript', 'Stockfish', 'Docker'],
     github: 'https://github.com/SohamxP/chess-engine',
@@ -123,7 +128,7 @@ export const projects = [
     points: [
       'Engineered a retrieval-augmented generation (RAG) platform with asynchronous document ingestion, vector embeddings, hybrid semantic/keyword retrieval, reciprocal rank fusion, and Cross-Encoder reranking.',
       'Reduced median retrieval latency by 43% (99.2 ms to 56.4 ms) by halving Cross-Encoder reranking candidates, preserving 100% Recall@5 across 24 labeled benchmark queries.',
-      'Implemented cancellable LLM response streaming via Server-Sent Events (SSE), bounded concurrency, rate limiting, persistent multi-turn conversations, and dependency failure handling.',
+      'Implemented cancellable LLM response streaming via Server-Sent Events (SSE), bounded concurrency, rate limiting, persistent multi-turn conversations, and dependency failure handling. Of 270 simulated requests, 51 succeeded and 219 received controlled HTTP 429 responses.',
       'Reduced dashboard API requests from 11 to 1 for five courses through SQL aggregation; implemented connection pooling and caching, and validated backend reliability in a reference CI run with 86 backend tests and isolated database checks.',
     ],
     tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'RAG'],
@@ -135,7 +140,11 @@ export const projects = [
     summary: 'Managing room availability, reservations and billing in PostgreSQL.',
     result: 'Serializable transactions prevent overlapping reservations',
     highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
-    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/hotel-management-app#production-architecture"},{"label":"Engineering decisions","url":"https://github.com/SohamxP/hotel-management-app#engineering-evolution"}],
+    technicalLinks: [
+      { label: 'Room rates report (demo)', url: '/hotel-reports.png' },
+      { label: 'Architecture', url: 'https://github.com/SohamxP/hotel-management-app#production-architecture' },
+      { label: 'Engineering decisions', url: 'https://github.com/SohamxP/hotel-management-app#engineering-evolution' },
+    ],
     walkthrough: {"label":"Workflow walkthrough","url":"https://github.com/SohamxP/hotel-management-app#core-features"},
     subtitle: 'Hotel operations & reservations',
     period: 'Jan 2026 – May 2026',
@@ -205,11 +214,17 @@ export const stack = [
       { name: 'MySQL', icon: 'mysql/mysql-original.svg' },
       { name: 'Supabase', icon: 'supabase/supabase-original.svg' },
       { name: 'IndexedDB' },
+      { name: 'pgvector' },
     ],
+  },
+  {
+    name: 'Testing',
+    items: [{ name: 'Pytest' }, { name: 'JUnit' }],
   },
   {
     name: 'Infrastructure',
     items: [
+      { name: 'Google Cloud Run' },
       { name: 'Docker', icon: 'docker/docker-original.svg' },
       { name: 'Git', icon: 'git/git-original.svg' },
       { name: 'GitHub', icon: 'github/github-original.svg', invert: true },
@@ -221,7 +236,7 @@ export const stack = [
     name: 'AI & machine learning',
     items: [
       { name: 'PyTorch' },
-      { name: 'Transformers' },
+      { name: 'Hugging Face Transformers' },
       { name: 'XGBoost' },
       { name: 'RAG' },
       { name: 'Semantic Search' },
