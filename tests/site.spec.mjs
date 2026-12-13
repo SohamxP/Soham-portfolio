@@ -212,7 +212,14 @@ test('résumé opens and downloads the same PDF', async ({page,request}) => {
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox').fill('resume');
   await expect(page.getByRole('option')).toContainText('View Résumé');
-  const opened = page.context().waitForEvent('page');
-  await page.keyboard.press('Enter');
-  await expect(await opened).toHaveURL(/\/resume\.pdf$/);
+  // Headless Chromium can download a PDF while its new tab stays at about:blank.
+  const context = page.context();
+  const pdfURL = new URL('/resume.pdf', page.url()).href;
+  const [tab, navigation] = await Promise.all([
+    context.waitForEvent('page'),
+    context.waitForEvent('request', req => req.isNavigationRequest() && req.url() === pdfURL),
+    page.keyboard.press('Enter'),
+  ]);
+  expect(tab).not.toBe(page);
+  expect(navigation.method()).toBe('GET');
 });
