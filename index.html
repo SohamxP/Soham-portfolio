@@ -3,9 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Soham Panchal — Software Engineer building full-stack applications, AI retrieval systems, developer tooling, and reliable backend services." />
+    <link rel="icon" href="/favicon.svg" />
     <meta name="author" content="Soham Panchal" />
     <meta name="theme-color" content="#fafafa" />
+    <script>
+      let theme = 'light';
+      try { if (localStorage.getItem('portfolio-theme') === 'dark') theme = 'dark'; } catch { /* storage optional */ }
+      document.documentElement.dataset.theme = theme;
+    </script>
     <title>Soham Panchal — Software Engineer</title>
   </head>
   <body>

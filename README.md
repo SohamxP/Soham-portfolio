@@ -1,32 +1,24 @@
-# Soham Panchal — Portfolio
+# sohampanchal.dev
 
-Personal portfolio built with React, Vite, and CSS. A minimal, responsive site highlighting my experience, education, projects, and technical stack.
-
-## Features
-
-- Responsive layout with light and dark themes
-- Searchable command palette (`Cmd+K` / `Ctrl+K`)
-- Expandable experience and project sections
-- Technology and AI-tool icons
-- GitHub contributions calendar with grayscale activity levels and daily contribution details
-- Education, including my Mathematics minor and relevant coursework
-- Public repositories for PlySense, CampusAI, Hotel Management Platform, and RideWise
-- Live demos where available, along with my résumé and contact links
+My personal website for projects, writing, music and chess. Built with React 19 and Vite. The build uses Frappe UI’s light and dark design tokens with native React controls and a locally served Inter font. Netlify serves the static pages and refreshes the chess ratings daily using scheduled functions and Netlify Blobs.
 
 ## Run locally
 
-```bash
+Use Node 22.12 or later and npm.
+
+```sh
 npm ci
 npm run dev
 ```
 
-Production checks:
+Open the URL printed by Vite. Cmd/Ctrl+K opens search. The theme preference is stored in the browser.
 
-```bash
-npm run build
-npm run lint
-```
+## Content and routes
 
-The site is a static Vite app. Deploy it to a Vite-compatible static host with build command `npm run build` and publish directory `dist`.
+- `src/data.js` holds experience, education, skills and projects. The numeric `featured` field selects and orders Home projects. Work shows the full list.
+- `src/personalContent.js` holds case study details, screenshots, published writing, music, interests and the dated chess milestone.
+- `src/App.jsx` handles paths, search and theme controls. `src/PersonalPages.jsx` renders articles, case studies and personal sections.
+- `src/render.jsx` lists the public routes and metadata. The build runs `scripts/prerender.mjs` after the Vite client build to generate HTML, a sitemap and a 404 page. React hydrates those pages in the browser.
+- `public/` contains local images, the favicon, robots.txt and the one-page résumé at `/resume.pdf`.
 
-Portfolio content lives in `src/data.js`; layout and interactions are in `src/App.jsx`; styles are in `src/index.css`.
+See [preview notes](PREVIEW.md) for content editing and verification. The inference measurements are from the [engine README at revision `fafb4a4`](https://github.com/SohamxP/llm-inference-engine/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd/README.md#reproduce-measurements). Inference Lab runs separately on localhost. The site only serves its screenshots.

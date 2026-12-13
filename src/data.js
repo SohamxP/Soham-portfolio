@@ -4,10 +4,9 @@ export const profile = {
   tagline: 'I build, experiment, and learn along the way.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
-  phone: '+1 (817) 970-3444',
   github: 'https://github.com/SohamxP',
   linkedin: 'https://linkedin.com/in/soham-panchal',
-  resume: import.meta.env.VITE_RESUME_URL || '/resume.pdf',
+  resume: '/resume.pdf',
 };
 
 export const about = [
@@ -21,15 +20,17 @@ export const experience = [
     company: 'E-Sutra Technologies',
     initials: 'ES',
     logo: 'https://e-sutra.com/api/settings/logo?type=light',
-    title: 'Software Developer Intern',
+    title: 'Software Developer Intern – Backend & Platform Engineering',
     location: 'Mumbai, India',
     period: 'Jun 2026 – Aug 2026',
     points: [
-      'Reduced E-Commerce product catalog query latency by 45% through schema normalization, seven PostgreSQL migrations, seven targeted indexes, and SQL query optimization.',
-      'Developed and optimized 10 REST API endpoints using Node.js, Express.js, and PostgreSQL, supporting search across 10+ product attributes, dynamic filtering, and server-side pagination while reducing redundant database queries by 50%.',
-      'Strengthened backend reliability through transactional account linking, rollback handling, inventory-aware cart validation, and resource-level authorization; validated 25+ functional and regression test scenarios with developers and QA engineers.',
+      'Built 10 REST API endpoints for search, inventory and orders with Node.js, Express.js and PostgreSQL. Asynchronous processing and more efficient data access cut p99 latency by 63% and increased throughput to 3.2× the baseline.',
+      'Used PostgreSQL execution plans to tune queries across 10,000+ records. Normalized the schema, applied seven migrations and added seven indexes, reducing catalog query latency by 45% and redundant queries by 50%.',
+      'Used row-level locks, atomic transactions and idempotency to handle concurrent inventory updates. Observed zero duplicate transactions across 3,000+ simulated operations.',
+      'Implemented bounded retries with exponential backoff, transaction rollbacks and resource-level authorization. Verified recovery across 12 failure scenarios.',
+      'Refactored backend services and added 40 automated unit and integration tests, raising module-level test coverage from 70% to 80%. Added structured logging to help trace failures to their cause.',
     ],
-    tags: ['REST APIs', 'SQL', 'Backend', 'Authentication', 'Testing'],
+    tags: ['REST APIs', 'PostgreSQL', 'Concurrency', 'Reliability', 'Testing'],
   },
 ];
 
@@ -61,9 +62,40 @@ export const education = {
   ],
 };
 
+const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
+export const engineSnapshot = engineRepo + '/blob/fafb4a43e14e697345a024ee4cc50daab6b863dd';
+
 export const projects = [
   {
+    name: 'LLM Inference Engine',
+    summary: 'Scheduling requests and streaming tokens from a local language model.',
+    result: '78% lower median generation time with KV caching on M4 MPS · 3× throughput in a fixed batch of four',
+    featured: 1,
+    subtitle: 'Local model serving and continuous batching',
+    period: 'Dec 2026',
+    description: 'I built a local server for DistilGPT2 that schedules requests, reuses cached attention keys and values, and streams tokens as they arrive.',
+    highlights: [
+      { value: '78%', label: 'Lower median generation time with KV caching on M4 MPS (192 input, 32 output tokens)' },
+      { value: '3×', label: 'Aggregate throughput with four requests in a fixed batch on MPS, excluding HTTP and scheduling' },
+    ],
+    points: [
+      'A short request can finish while a long one is still generating. Refilling its slot between tokens cut median completion from 371 to 134 ms in an eight-request burst designed to favor early admission.',
+      'New prompts need a first pass through the model before they can join the batch. A long prompt or a large cache copy can make an active stream wait for its next token.',
+      'A repeated 768-token prefix took 6.94 ms to process on a warm hit versus 42.51 ms with caching disabled. Each snapshot cost 27 MiB. Once the 64 MiB budget fills, the least recently used entries are evicted and those prompts need work again.',
+    ],
+    tags: ['Python', 'PyTorch', 'Transformers', 'FastAPI', 'Prometheus', 'Vue 3', 'Frappe UI'],
+    github: engineRepo,
+    technicalLinks: [
+      ['Scheduling', 'scheduling-and-limits'], ['Measurements', 'reproduce-measurements'],
+      ['Continuous batching', 'continuous-batching'], ['Prefix cache', 'cross-request-prefix-caching'],
+      ['HTTP results', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],
+    ].map(([label, anchor]) => ({ label, url: engineSnapshot + '/README.md#' + anchor })),
+  },
+  {
     name: 'PlySense',
+    summary: 'A Java chess engine with game review and decision training.',
+    result: '24–29% lower median search time across three depth-2 positions',
+    featured: 2,
     highlights: [{"value":"24–29%","label":"Lower median search latency in three depth-2 benchmarks"},{"value":"Custom Java engine","label":"Legal-move correctness checked against perft reference counts"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/architecture/README.md"},{"label":"Benchmarks & trade-offs","url":"https://github.com/SohamxP/chess-engine/blob/main/docs/release/v1.0.md"}],
     subtitle: 'Chess engine & personal improvement platform',
@@ -80,6 +112,9 @@ export const projects = [
   },
   {
     name: 'CampusAI',
+    summary: 'Search course PDFs and practice with flashcards and quizzes.',
+    result: '43% lower median retrieval time with 100% Recall@5 on 24 queries',
+    featured: 3,
     highlights: [{"value":"43%","label":"Lower median retrieval latency in a controlled benchmark"},{"value":"100% Recall@5","label":"Across 24 labeled benchmark queries"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/campus-ai#architecture"},{"label":"Evaluation & reliability","url":"https://github.com/SohamxP/campus-ai/blob/main/docs/release-verification.md"}],
     subtitle: 'AI academic productivity platform',
@@ -97,6 +132,8 @@ export const projects = [
   },
   {
     name: 'Hotel Management Platform',
+    summary: 'Managing room availability, reservations and billing in PostgreSQL.',
+    result: 'Serializable transactions prevent overlapping reservations',
     highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/hotel-management-app#production-architecture"},{"label":"Engineering decisions","url":"https://github.com/SohamxP/hotel-management-app#engineering-evolution"}],
     walkthrough: {"label":"Workflow walkthrough","url":"https://github.com/SohamxP/hotel-management-app#core-features"},
@@ -112,6 +149,8 @@ export const projects = [
   },
   {
     name: 'RideWise',
+    summary: 'Comparing pickup locations and estimated fares across New York City.',
+    result: 'Trained and evaluated on 1.5 million historical trips',
     highlights: [{"value":"1.5M","label":"Historical NYC trip records for ML training and validation"},{"value":"0.835 / 0.894 R²","label":"Uber / Lyft held-out validation scores"}],
     technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/RideWise#architecture"},{"label":"Model validation","url":"https://github.com/SohamxP/RideWise#model-validation-results"}],
     walkthrough: {"label":"App walkthrough","url":"https://github.com/SohamxP/RideWise#app-screenshots"},
@@ -181,6 +220,8 @@ export const stack = [
   {
     name: 'AI & machine learning',
     items: [
+      { name: 'PyTorch' },
+      { name: 'Transformers' },
       { name: 'XGBoost' },
       { name: 'RAG' },
       { name: 'Semantic Search' },
