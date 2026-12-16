@@ -1,4 +1,5 @@
 import { username } from './chessRatings.js';
+import inferenceArticle from './articles/inference-engine';
 import { candidatesArticle } from './articles/candidates';
 
 export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -8,16 +9,16 @@ export const articlePath = a => '/writing/' + a.slug;
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
   building: {
-    note: 'I recently finished building and deploying a custom LLM inference engine. I tested how KV caching, continuous batching and request scheduling affect how long people wait for a response. I’m especially interested in how to keep those systems fast and reliable when several requests arrive at once.',
-    url: '/work/llm-inference-engine',
-    label: 'Read the inference engine case study',
+    note: 'I tried splitting the work of reviewing a chess game between two Stockfish workers. On a 75-move game, that took about four seconds instead of eight. Then I checked whether they’d recommended the same moves.',
+    url: '/work/plysense',
+    label: 'What I ended up keeping in PlySense',
   },
   // Add links you genuinely want to share; the section is hidden while empty.
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username,
     // App activity includes puzzles. Completed games alone cannot verify this milestone.
-    milestone: { days: 219, asOf: 'Dec 12, 2026' },
+    milestone: { days: 222, asOf: 'Dec 15, 2026' },
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
@@ -72,7 +73,7 @@ export const personal = {
 
 // Drafts can be reviewed on localhost, but never enter production listings.
 const drafts = import.meta.env.DEV ? (await import('./drafts')).drafts : [];
-export const articles = [candidatesArticle, ...drafts];
+export const articles = [inferenceArticle, candidatesArticle, ...drafts];
 export const publishedArticles = articles.filter(a =>
   (a.draft === false || (import.meta.env.DEV && a.draft === true)) && a.title && a.summary && a.slug &&
   Array.isArray(a.sections) && a.sections.length > 0
@@ -110,7 +111,12 @@ export const caseDetails = {
     limitation: 'One process serves one model. Warm samples say little about cold starts or sustained multi-user traffic. The local GPU tests isolate individual optimizations and cannot predict the timing of a public CPU request.',
     next: 'I’d measure the gaps between streamed tokens when long prompts arrive, then test whether splitting prefill into smaller chunks helps.',
   },
-  plysense: { next: "Compare deeper searches on a wider set of positions.", reasoning: "I wrote the Java engine to experiment with search. For reviewing mistakes I wanted an independent evaluator, so Stockfish runs in the browser.", architecture: 'The React board sends moves to a Spring Boot API backed by my Java search engine. Browser-local Stockfish WebAssembly, Web Workers and IndexedDB support analysis and practice.', limitation: 'The search benchmark covers three positions at depth 2. It does not establish deeper-search performance or an increase in player rating. Browser-local analysis is not cross-device synchronization.' },
+  plysense: {
+    architecture: 'When you play against PlySense, the React board sends your moves to my Java engine through Spring Boot. For game review, I wanted a second opinion. Stockfish runs in a Web Worker in your browser and I save its evaluations in IndexedDB.',
+    reasoning: 'I tried splitting the deeper searches between two workers. Replaying the same searches for a 75-move game took about four seconds instead of eight. But across the three games, the recommended move changed 12 times per run. That could change the very move I’d ask you to practice, so I kept one worker.',
+    limitation: 'I measured the Java engine against the corrected baseline on my machine. The API numbers don’t tell me how much traffic the live site can handle. And the worker experiment timed a replay of Stockfish searches, not a full game review.',
+    next: 'I’d like to go back to the positions where the two workers disagreed and see how often that would actually change which mistakes show up in practice.',
+  },
   campusai: { next: "Expand the labeled query set and evaluate whether answers cite the right passages.", reasoning: "Scoring fewer candidates saves time, but a relevant passage dropped before reranking cannot be recovered.", architecture: 'CampusAI indexes course PDFs in PostgreSQL with pgvector. It combines keyword and vector search results, reranks the most promising passages and streams an answer with sources.', limitation: 'The retrieval evaluation is limited to 24 labeled queries. The recorded CI and controlled reliability checks do not establish production capacity or answer quality on all documents.' },
   'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "The form can flag a conflict with an existing reservation. But if two guests check the same dates at the same time, both might see an available room. I run the overlap check and the reservation write in one serializable transaction.", architecture: 'The React Native app calls an Express API that manages bookings in PostgreSQL through Prisma. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
   ridewise: { next: "Compare prediction errors by neighborhood and time of day.", reasoning: "I held out later rides so the model had to predict future trips using earlier data. A random split would mix those time periods.", architecture: 'The Android app sends a route to a FastAPI service. Separate XGBoost models estimate fares for each provider using historical trips and route data.', limitation: 'Predictions are historical NYC fare estimates, not live Uber or Lyft quotes. Outside the NYC model coverage, routing is available without fare prediction.' },

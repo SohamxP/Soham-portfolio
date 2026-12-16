@@ -50,6 +50,8 @@ test('featured projects, mobile navigation and keyboard search', async ({page}) 
   await page.keyboard.press('Meta+k');
   await input.fill('inference');
   await page.keyboard.press('ArrowDown');
+  await expect(input).toHaveAttribute('aria-activedescendant', 'command-1');
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
   await expect(page.locator('.comparison').first()).toContainText('152.40 ms');
@@ -102,6 +104,21 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('published inference essay links to its case study and back', async ({page}) => {
+  const path = '/writing/building-an-llm-inference-engine';
+  expect(routes).toContain(path);
+  await page.goto('/writing');
+  await page.getByRole('button', {name: 'Engineering'}).click();
+  const article = page.locator('.writing-list-item a');
+  await expect(article).toHaveAttribute('href', path);
+  await article.click();
+  await expect(page.locator('.writing-header time')).toHaveText('Dec 15, 2026');
+  await expect(page.locator('.writing-header')).not.toContainText('Local draft');
+  await page.getByText('Read the case study').click();
+  await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
+  await expect(page.getByRole('link', {name: /What I Learned/})).toHaveAttribute('href', path);
+});
+
 test('private draft text and routes stay out of production', async ({request}) => {
   const { readdirSync } = await import('node:fs');
   for (const file of readdirSync('dist', {recursive:true})) {
@@ -128,7 +145,7 @@ test('music videos load on request and favorites stay separate from On repeat', 
   for (const title of ['RED', 'SAJKE']) {
     await expect(favorites.getByRole('button', {name: new RegExp('Play ' + title)})).toBeVisible();
   }
-  await expect(page.getByRole('link', {name:/inference engine case study/i})).toHaveAttribute('href','/work/llm-inference-engine');
+  await expect(page.getByRole('link', {name:/keeping in PlySense/i})).toHaveAttribute('href','/work/plysense');
 });
 
 test('daily refresh preserves the last complete ratings on upstream failure', async () => {
@@ -163,7 +180,7 @@ test('ratings update on both pages independently of the dated streak', async ({p
     await page.goto(path);
     await expect(page.locator('.personal-chess dd')).toHaveText(['1950','1700','1900']);
     await expect(page.locator('.personal-chess time')).toHaveText('Feb 1, 2099');
-    await expect(page.locator('.personal-streak')).toContainText('219-day streakAs of Dec 12, 2026');
+    await expect(page.locator('.personal-streak')).toContainText('222-day streakAs of Dec 15, 2026');
     await expect(page.locator('footer')).toContainText('This site is not affiliated with Chess.com.');
   }
 });
