@@ -1,4 +1,5 @@
 import { username } from './chessRatings.js';
+import inferenceArticle from './articles/inference-engine';
 import { candidatesArticle } from './articles/candidates';
 
 export const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -72,7 +73,7 @@ export const personal = {
 
 // Drafts can be reviewed on localhost, but never enter production listings.
 const drafts = import.meta.env.DEV ? (await import('./drafts')).drafts : [];
-export const articles = [candidatesArticle, ...drafts];
+export const articles = [inferenceArticle, candidatesArticle, ...drafts];
 export const publishedArticles = articles.filter(a =>
   (a.draft === false || (import.meta.env.DEV && a.draft === true)) && a.title && a.summary && a.slug &&
   Array.isArray(a.sections) && a.sections.length > 0

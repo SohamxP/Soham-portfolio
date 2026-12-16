@@ -50,6 +50,8 @@ test('featured projects, mobile navigation and keyboard search', async ({page}) 
   await page.keyboard.press('Meta+k');
   await input.fill('inference');
   await page.keyboard.press('ArrowDown');
+  await expect(input).toHaveAttribute('aria-activedescendant', 'command-1');
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
   await expect(page.locator('.comparison').first()).toContainText('152.40 ms');
@@ -101,6 +103,21 @@ for (const theme of ['light', 'dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('published inference essay links to its case study and back', async ({page}) => {
+  const path = '/writing/building-an-llm-inference-engine';
+  expect(routes).toContain(path);
+  await page.goto('/writing');
+  await page.getByRole('button', {name: 'Engineering'}).click();
+  const article = page.locator('.writing-list-item a');
+  await expect(article).toHaveAttribute('href', path);
+  await article.click();
+  await expect(page.locator('.writing-header time')).toHaveText('Dec 15, 2026');
+  await expect(page.locator('.writing-header')).not.toContainText('Local draft');
+  await page.getByText('Read the case study').click();
+  await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
+  await expect(page.getByRole('link', {name: /What I Learned/})).toHaveAttribute('href', path);
+});
 
 test('private draft text and routes stay out of production', async ({request}) => {
   const { readdirSync } = await import('node:fs');
