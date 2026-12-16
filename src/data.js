@@ -41,9 +41,9 @@ export const education = {
   degree: 'B.S. in Computer Science · Minor in Mathematics',
   period: 'Expected May 2028',
   location: 'Arlington, Texas',
-  details: ['GPA: 3.75 / 4.00', 'Leadership Honors Program', 'Fundamentals of AI Certification'],
+  details: ['GPA: 3.8 / 4.0', 'Leadership Honors Program', 'Fundamentals of Artificial Intelligence Certificate'],
   honorsTrack: 'Highest Honors Track',
-  honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025'],
+  honors: ['Freshman Distinction Roll · Fall 2024', 'Honor Roll · Spring 2025', 'Dean’s List · Fall 2025', 'President’s List · Fall 2026'],
   recognition: {
     title: 'Tutor of the Month (2×)',
     issuer: 'UTA Learning Resource Center',
