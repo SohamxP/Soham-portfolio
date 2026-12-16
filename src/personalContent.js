@@ -17,7 +17,7 @@ export const personal = {
   chess: {
     username,
     // App activity includes puzzles. Completed games alone cannot verify this milestone.
-    milestone: { days: 219, asOf: 'Dec 12, 2026' },
+    milestone: { days: 222, asOf: 'Dec 15, 2026' },
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
