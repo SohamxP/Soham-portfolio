@@ -8,7 +8,7 @@ const routes = [
   ['/', 'Soham Panchal', 'Computer Science at UT Arlington. I build backend systems, search tools and AI infrastructure in Java and Python.'],
   ['/work', 'Work', 'Engineering projects, benchmarks and my backend and platform internship at E-Sutra Technologies.'],
   ['/writing', 'Writing', 'Essays and notes on chess, engineering and other interests.'],
-  ['/lately', 'Lately', 'Deploying my inference engine, chess, music and what I’ve been following lately.'],
+  ['/lately', 'Lately', 'Working on PlySense, playing chess, music and what I’ve been following lately.'],
   ['/about', 'About', 'Computer science, mathematics and tutoring at UT Arlington, plus my interest in ML infrastructure and backend reliability.'],
   ...projects.map(p => [projectPath(p), p.name, p.description]),
   ...publishedArticles.map(a => [articlePath(a), a.title, a.summary, a]),

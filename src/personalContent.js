@@ -8,9 +8,9 @@ export const articlePath = a => '/writing/' + a.slug;
 // No account credentials, fabricated listening activity, or placeholder usernames.
 export const personal = {
   building: {
-    note: 'I recently finished building and deploying a custom LLM inference engine. I tested how KV caching, continuous batching and request scheduling affect how long people wait for a response. I’m especially interested in how to keep those systems fast and reliable when several requests arrive at once.',
-    url: '/work/llm-inference-engine',
-    label: 'Read the inference engine case study',
+    note: 'I tried splitting the work of reviewing a chess game between two Stockfish workers. On a 75-move game, that took about four seconds instead of eight. Then I checked whether they’d recommended the same moves.',
+    url: '/work/plysense',
+    label: 'What I ended up keeping in PlySense',
   },
   // Add links you genuinely want to share; the section is hidden while empty.
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }

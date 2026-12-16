@@ -128,7 +128,7 @@ test('music videos load on request and favorites stay separate from On repeat', 
   for (const title of ['RED', 'SAJKE']) {
     await expect(favorites.getByRole('button', {name: new RegExp('Play ' + title)})).toBeVisible();
   }
-  await expect(page.getByRole('link', {name:/inference engine case study/i})).toHaveAttribute('href','/work/llm-inference-engine');
+  await expect(page.getByRole('link', {name:/keeping in PlySense/i})).toHaveAttribute('href','/work/plysense');
 });
 
 test('daily refresh preserves the last complete ratings on upstream failure', async () => {
