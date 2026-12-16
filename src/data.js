@@ -11,7 +11,7 @@ export const profile = {
 
 export const about = [
   "I’m a Computer Science student at UT Arlington with a minor in Mathematics. Java and Python are my strongest languages, and I enjoy building across the stack, especially when a project involves algorithms, backend systems, or applied AI.",
-  "I like finding out where time goes. In PlySense that meant looking at why the chess engine generated legal moves more than once. In my LLM Inference Engine, it meant looking at how long a short prompt waits behind a longer one. Those questions drew me to ML infrastructure and the performance of inference systems.",
+  "I’m usually curious about where the time goes. How much time does my chess engine spend copying the board just to try a move? If my inference server can handle four requests at once and three of them are done, why is the fifth person still waiting?",
   "I’m also interested in backend reliability, especially what happens when a client disconnects or two orders compete for the same inventory. As a math tutor, I’ve learned to break problems into smaller steps and explain them clearly.",
 ];
 
