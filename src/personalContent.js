@@ -1,4 +1,4 @@
-import { username } from './chessRatings.js';
+import { streakMilestone, username } from './chessRatings.js';
 import inferenceArticle from './articles/inference-engine';
 import { candidatesArticle } from './articles/candidates';
 
@@ -17,8 +17,7 @@ export const personal = {
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username,
-    // App activity includes puzzles. Completed games alone cannot verify this milestone.
-    milestone: { days: 228, asOf: 'Dec 21, 2026' },
+    milestone: streakMilestone,
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [

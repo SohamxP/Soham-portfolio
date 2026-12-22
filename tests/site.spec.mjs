@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { streakMilestone } from '../src/chessRatings.js';
 import { readFileSync } from 'node:fs';
 
 const routes = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)]
@@ -180,7 +181,9 @@ test('ratings update on both pages independently of the dated streak', async ({p
     await page.goto(path);
     await expect(page.locator('.personal-chess dd')).toHaveText(['1950','1700','1900']);
     await expect(page.locator('.personal-chess time')).toHaveText('Feb 1, 2099');
-    await expect(page.locator('.personal-streak')).toContainText('222-day streakAs of Dec 15, 2026');
+    const streak = page.locator('.personal-streak');
+    await expect(streak.locator('strong')).toHaveText(`${streakMilestone.days}-day streak`);
+    await expect(streak.locator('p')).toHaveText(`As of ${streakMilestone.asOf}`);
     await expect(page.locator('footer')).toContainText('This site is not affiliated with Chess.com.');
   }
 });
