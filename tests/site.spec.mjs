@@ -54,7 +54,7 @@ test('featured projects, mobile navigation and keyboard search', async ({page}) 
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
-  await expect(page.locator('.comparison').first()).toContainText('152.40 ms');
+  await expect(page.locator('.comparison').first()).toContainText('158.73 ms');
   await page.goto('/writing/rise-of-indian-chess');
   await expect(page.locator('h1')).toContainText('Indian Chess');
 });
@@ -185,10 +185,10 @@ test('ratings update on both pages independently of the dated streak', async ({p
   }
 });
 
-test('case studies link out on demand and separate MPS from warm HTTP results', async ({page}) => {
+test('case studies link out on demand and separate local benchmarks from the live demo', async ({page}) => {
   const serviceRequests = [];
   page.on('request', req => {
-    if (new URL(req.url()).hostname === 'inference.sohampanchal.dev') serviceRequests.push(req.url());
+    if (new URL(req.url()).hostname === 'llm-inference-engine-867262851386.us-central1.run.app') serviceRequests.push(req.url());
   });
   await page.goto('/');
   const rows = page.locator('.featured-work article');
@@ -197,18 +197,22 @@ test('case studies link out on demand and separate MPS from warm HTTP results', 
     const links = rows.nth(i).locator('.project-links');
     await expect(links.getByText(/Case study/)).toHaveAttribute('href', '/work/' + slug);
     await expect(links.getByText(/GitHub/)).toHaveAttribute('href', 'https://github.com/SohamxP/' + ['llm-inference-engine','chess-engine','campus-ai'][i]);
-    await expect(links.getByText(/Live demo/)).toHaveAttribute('href', ['https://inference.sohampanchal.dev/', 'https://plysense.sohampanchal.dev/', 'https://campusai.sohampanchal.dev'][i]);
+    await expect(links.getByText(/Live demo/)).toHaveAttribute('href', ['https://llm-inference-engine-867262851386.us-central1.run.app/#/playground', 'https://plysense.sohampanchal.dev/', 'https://campusai.sohampanchal.dev'][i]);
   }
   await rows.first().getByText('Case study →').click();
   await expect(page.getByRole('heading',{name:/Local benchmarks · Apple M4/})).toBeVisible();
   await expect(page.locator('.comparison .bar-row span:last-child')).toHaveText([
-    '702.53 ms','152.40 ms','350.46 ms','116.24 ms','210.28 tokens/s','616.08 tokens/s','43.56 ms','6.86 ms',
+    '712.72 ms','158.73 ms','10.90 req/s','5.60 req/s','158.12 ms','42.97 ms',
   ]);
-  await expect(page.locator('.comparison figcaption span')).toHaveText(['78.31% lower · 4.61× faster','66.83% lower','2.93× baseline','84.25% lower']);
   await expect(page.getByRole('heading',{name:/Cloud Run CPU/})).toBeVisible();
-  await expect(page.locator('.measurements tbody tr > *')).toHaveText([
-    '6','96.81','593.54','26.96','48','139.36','638.95','25.04','192','303.11','896.00','17.86',
-  ]);
+  for (const width of [375,1440]) {
+    await page.setViewportSize({width,height:900});
+    for (const image of await page.locator('.personal-gallery img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBe(1280);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
   expect(serviceRequests).toEqual([]);
 });
 

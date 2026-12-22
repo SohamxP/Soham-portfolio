@@ -63,37 +63,37 @@ export const education = {
 };
 
 const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
-export const engineSnapshot = engineRepo + '/blob/8650fbcf34aba31e0c78ab7ff69f6a14cf1d2000';
+export const engineSnapshot = engineRepo + '/blob/4e40f876f7c557ca696c5ff49845bf6eef2ef7b2';
 
 export const projects = [
   {
     name: 'LLM Inference Engine',
-    summary: 'Custom inference server with continuous batching, KV caching and token streaming on Google Cloud Run.',
-    result: '78% lower median generation latency with KV caching · 2.9× aggregate throughput with fixed batching (local Apple M4/MPS)',
+    summary: 'A PyTorch serving engine that streams completions, schedules requests between tokens and routes work across independent replicas.',
+    result: 'KV caching cut median generation time from 713 to 159 ms on Apple M4 MPS (192 input tokens, 32 output).',
     featured: 1,
-    subtitle: 'ML Infrastructure / Systems Engineering',
+    subtitle: 'ML infrastructure and distributed systems',
     period: 'December 2026',
-    description: 'How can a short request finish quickly while longer ones are still generating? I built a FastAPI server that batches requests and streams text from DistilGPT2 on Google Cloud Run.',
+    description: 'I built the decoding loop and scheduler around pretrained DistilGPT2 and SmolLM2 weights. FastAPI streams each token while the scheduler decides which requests can fit in the next model step.',
     highlights: [
-      { value: '78%', label: 'Lower median generation latency with KV caching' },
-      { value: '67%', label: 'Lower median request completion latency with continuous batching' },
-      { value: '2.9×', label: 'Aggregate throughput in a fixed batch of four' },
-      { value: '84%', label: 'Lower warm-prefix time to first token (TTFT) at the scheduler' },
+      { value: '78%', label: 'Lower median generation time with KV reuse on M4 MPS' },
+      { value: '10.90 req/s', label: 'Median SLO goodput at 12 offered requests/s on M4 MPS' },
+      { value: '72.8%', label: 'Lower median p95 first-token latency under asymmetric load on two local CPU replicas' },
     ],
     points: [
-      'Each new token depends on the sequence so far. Keeping attention keys and values (KV) for that request lets me process just the newest token after the initial prompt pass, or prefill.',
-      'A fixed batch shares model work across prompts of different lengths. Attention masks exclude padding and each request stops independently. With fixed admission, a vacant slot can stay empty until the longest job ends.',
-      'Between tokens I select the surviving KV rows and merge in new arrivals. That gives short jobs a chance to finish sooner, but scheduling, cache copies and a long prefill can delay the next token for everyone already streaming.',
-      'Locally, even a partial match can reuse a shared prompt prefix. A 768-token snapshot takes 27 MiB of the default 64 MiB tensor budget. Least recently used snapshots drop out first, so a later request may have to recompute them.',
+      'Continuous batching refills slots as requests finish. Chunking long prompts limits how much prefill can interrupt active streams. Admission accounts for the KV pool and the token budget for each step.',
+      'Shared prefixes reference the same KV pages until a write needs a private copy. Gathering pages for dense attention adds overhead. On the MPS churn workload, paged storage took 442 ms versus 384 ms for dense storage.',
+      'For single-token SmolLM2 decoding, grouped-query attention operates on grouped queries directly, avoiding repeated expansion of KV heads.',
+      'The router polls replica health and accounts for requests already in flight. Draining stops new admissions. Failover is bounded to the period before the first token so a retry cannot splice two completions together.',
+      'W3C traces connect router and replica work. Prometheus metrics and SLO alerts track failures and latency. Tests compare greedy token IDs and exercise cancellation, full queues and replica failures.',
     ],
-    tags: ['Python', 'PyTorch', 'FastAPI', 'Google Cloud Run', 'Hugging Face Transformers', 'Docker', 'Prometheus', 'GitHub Actions', 'Vue 3', 'Frappe UI'],
-    demo: 'https://inference.sohampanchal.dev/',
+    tags: ['Python', 'PyTorch', 'FastAPI', 'Continuous Batching', 'Hugging Face Transformers', 'Prometheus', 'Docker', 'Google Cloud Run', 'Vue 3', 'Frappe UI'],
+    demo: 'https://llm-inference-engine-867262851386.us-central1.run.app/#/playground',
     github: engineRepo,
+    walkthrough: { label: 'Performance Lab', url: 'https://llm-inference-engine-867262851386.us-central1.run.app/#/performance' },
     technicalLinks: [
-      ['Scheduling', 'scheduling-and-limits'], ['Measurements', 'reproduce-measurements'],
-      ['Continuous batching', 'continuous-batching'], ['Prefix cache', 'cross-request-prefix-caching'],
-      ['Loopback HTTP', 'loopback-http-measurements'], ['Metrics', 'prometheus-metrics'],
-    ].map(([label, anchor]) => ({ label, url: engineSnapshot + '/README.md#' + anchor })),
+      { label: 'Engineering case study', url: engineSnapshot + '/docs/CASE_STUDY.md' },
+      { label: 'Reproduce the measurements', url: engineSnapshot + '/docs/REPRODUCIBILITY.md' },
+    ],
   },
   {
     name: 'PlySense',
