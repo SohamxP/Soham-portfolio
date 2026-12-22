@@ -1,4 +1,4 @@
-import { username } from './chessRatings.js';
+import { streakMilestone, username } from './chessRatings.js';
 import inferenceArticle from './articles/inference-engine';
 import { candidatesArticle } from './articles/candidates';
 
@@ -17,8 +17,7 @@ export const personal = {
   finds: [], // { title, url, category, note, date: 'YYYY-MM-DD' }
   chess: {
     username,
-    // App activity includes puzzles. Completed games alone cannot verify this milestone.
-    milestone: { days: 222, asOf: 'Dec 15, 2026' },
+    milestone: streakMilestone,
   },
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
@@ -80,36 +79,14 @@ export const publishedArticles = articles.filter(a =>
 );
 export const caseDetails = {
   'llm-inference-engine': {
-    architecture: 'Hugging Face Transformers supplies the pretrained DistilGPT2 weights (81,912,576 parameters), tokenizer and attention implementation. PyTorch runs the model. I wrote the autoregressive decoding loop, scheduler, cache management, cancellation and HTTP streaming.',
+    architecture: 'The public playground runs one CPU model in Docker on Google Cloud Run. The replica experiments ran as separate processes on one Mac.',
     benchmarks: [
-      {
-        script: 'cache', metric: 'Median generation latency', change: '78.31% lower · 4.61× faster',
-        labels: ['Uncached', 'KV cache'], values: [702.53, 152.40], unit: 'ms',
-        workload: '192 input and 32 output tokens. Ten measured runs per mode, excluding model loading.',
-      },
-      {
-        script: 'continuous', metric: 'Median request completion', change: '66.83% lower',
-        labels: ['Fixed admission', 'Continuous'], values: [350.46, 116.24], unit: 'ms',
-        workload: 'Eight simultaneous requests of mixed lengths. Six bursts per policy yielded 48 request timings each. The median time to finish the entire burst fell from 409.32 to 366.83 ms. This mix favors early admission.',
-      },
-      {
-        script: 'batch', metric: 'Median aggregate throughput', change: '2.93× baseline',
-        labels: ['Serial', 'Batch of four'], values: [210.28, 616.08], unit: 'tokens/s',
-        workload: '6, 12, 24 and 48 input tokens, up to 32 output tokens each. Six runs per configuration without the scheduler. This measures all four requests together.',
-      },
-      {
-        script: 'prefix', metric: 'Median warm-prefix TTFT', change: '84.25% lower',
-        labels: ['Disabled', 'Warm hit'], values: [43.56, 6.86], unit: 'ms',
-        workload: 'A shared prefix of 768 tokens followed by one changing token. Nine runs per mode timed prefill through delivery of the first predicted token to the scheduler, excluding queueing and network time.',
-      },
+      { script: 'cache', artifact: 'cache-m4-mps', metric: 'Median generation time', change: '78% lower', labels: ['Recompute', 'Reuse KV'], values: [712.72, 158.73], unit: 'ms', workload: 'DistilGPT2, float32, M4 MPS. Ten runs per mode generated 32 tokens after a 192-token prompt, excluding tokenization and HTTP. Output IDs matched.' },
+      { script: 'load', artifact: 'load-m4-mps', metric: 'Median SLO goodput', change: 'Fell beyond 12 offered requests/s', labels: ['12 offered/s', '16 offered/s'], values: [10.90, 5.60], unit: 'req/s', workload: 'DistilGPT2, M4 MPS, mixed prompt lengths and Poisson arrivals. Two five-second trials per rate. Goodput counts completions meeting both latency targets (250 ms to first token and 25 ms per output token). Twelve requests/s was the highest tested rate passing the 90% attainment and 5% rejection thresholds.' },
+      { script: 'routing', artifact: 'routing-m4-cpu', metric: 'Median trial p95 time to first token', change: '72.8% lower', labels: ['Round robin', 'Least load'], values: [158.12, 42.97], unit: 'ms', workload: 'Two DistilGPT2 CPU replicas on one M4. Each policy ran two six-second trials at three requests/s, with three extra long requests sent directly to one replica. The result measures routing under deliberately uneven contention.' },
     ],
-    warmRequests: [
-      [6, 96.81, 593.54, 26.96],
-      [48, 139.36, 638.95, 25.04],
-      [192, 303.11, 896.00, 17.86],
-    ],
-    limitation: 'One process serves one model. Warm samples say little about cold starts or sustained multi-user traffic. The local GPU tests isolate individual optimizations and cannot predict the timing of a public CPU request.',
-    next: 'I’d measure the gaps between streamed tokens when long prompts arrive, then test whether splitting prefill into smaller chunks helps.',
+    limitation: 'On a single 16-input, 32-output request, synchronous Hugging Face generation finished in 115 ms versus 162 ms for my dense engine on M4 MPS. Streaming and cancellation require coordination at each token. The paged cache uses PyTorch gathers. A fused PagedAttention kernel and multi-node performance remain untested.',
+    next: 'Profile the page gathers on NVIDIA hardware before deciding whether a specialized kernel is worthwhile.',
   },
   plysense: {
     architecture: 'When you play against PlySense, the React board sends your moves to my Java engine through Spring Boot. For game review, I wanted a second opinion. Stockfish runs in a Web Worker in your browser and I save its evaluations in IndexedDB.',
@@ -131,8 +108,8 @@ export const screenshots = {
     { src: '/campusai-flashcards.png', width: 1440, height: 930, alt: 'A sample flashcard on shortest paths with a reference to page 7 of the course material.' },
   ],
   'llm-inference-engine': [
-    { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1280, height: 840, alt: 'Public playground after one 32-token CPU response. The timings shown are for this request alone.' },
-    { src: '/inference-cache.png', width: 1250, height: 810, alt: 'Local Metrics view from an earlier build. Repeating a prompt reused 64 tokens in one cache hit. Public prefix reuse is off.' },
+    { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1280, height: 1024, alt: 'Inference Lab playground showing a completed generation and timing measurements for that request.' },
+    { src: '/inference-performance.png', width: 1280, height: 1024, alt: 'Performance Lab showing the selected benchmark workload and its archived measurements.' },
   ],
   'hotel-management-platform': [
     { src: '/hotel-rooms.png', thumbnail: '/thumbs/hotel-rooms.jpg', width: 1460, height: 1964, alt: 'Local demo dashboard showing 48 available rooms and two blocked rooms.' },

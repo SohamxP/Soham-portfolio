@@ -87,10 +87,10 @@ export function ProjectCaseStudy({project}) {
     <p>{project.description}</p>
     {inference && <>
       <p>{detail.architecture}</p>
-      <h2>Local results · Apple M4/MPS</h2>
+      <h2>Local results · Apple M4</h2>
       <Highlights project={project}/>
       <h2>Inference Lab</h2>
-      <p>Try a prompt, adjust the temperature and watch the text stream in. The playground shows first-token latency and throughput for your request.</p>
+      <p>Stream a live completion and inspect its client timings in the Vue and Frappe UI playground. Performance Lab displays recorded trials. The scheduler view replays recorded admissions and simulates replica routing.</p>
     </>}
     <div className="project-links">
       {project.github && <Out href={project.github}>GitHub</Out>}

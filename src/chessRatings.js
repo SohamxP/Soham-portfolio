@@ -1,5 +1,8 @@
 export const username = 'ReheSoham';
 
+// The app streak includes puzzle activity as well as completed games.
+export const streakMilestone = { days: 229, asOf: 'Dec 22, 2026' };
+
 // Used in pre-rendered HTML, offline, and before the first scheduled run.
 export const fallbackRatings = {
   asOf: '2026-12-13',

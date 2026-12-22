@@ -16,7 +16,7 @@ Open the URL printed by Vite. Cmd/Ctrl+K opens search. The theme preference is s
 ## Content and routes
 
 - `src/data.js` holds experience, education, skills and projects. The numeric `featured` field selects and orders Home projects. Work shows the full list.
-- `src/personalContent.js` holds case study details, screenshots, published writing, music, interests and the dated chess milestone.
+- `src/personalContent.js` holds case study details, screenshots, published writing, music and interests. The dated chess milestone lives in `src/chessRatings.js`.
 - `src/App.jsx` handles paths, search and theme controls. `src/PersonalPages.jsx` renders articles, case studies and personal sections.
 - `src/render.jsx` lists the public routes and metadata. The build runs `scripts/prerender.mjs` after the Vite client build to generate HTML, a sitemap and a 404 page. React hydrates those pages in the browser.
 - `public/` contains local images, the favicon, robots.txt and the one-page résumé at `/resume.pdf`.
