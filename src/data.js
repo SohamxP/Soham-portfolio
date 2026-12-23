@@ -65,6 +65,11 @@ export const education = {
 const engineRepo = 'https://github.com/SohamxP/llm-inference-engine';
 export const engineSnapshot = engineRepo + '/blob/4e40f876f7c557ca696c5ff49845bf6eef2ef7b2';
 
+const chessRepo = 'https://github.com/SohamxP/chess-engine';
+const campusRepo = 'https://github.com/SohamxP/campus-ai';
+export const chessSnapshot = chessRepo + '/blob/e35e158d00ab209519dd63a31e67f4efdf61fdf3';
+export const campusSnapshot = campusRepo + '/blob/c53a3e9ff39e3c792607b488106ff6ab09626c72';
+
 export const projects = [
   {
     name: 'LLM Inference Engine',
@@ -97,51 +102,63 @@ export const projects = [
   },
   {
     name: 'PlySense',
-    summary: 'I built a Java chess engine and a way to practice positions I got wrong in my own games.',
-    result: '5.41× geometric mean search speedup with the same move and score in all 102 benchmark cases',
     featured: 2,
+    subtitle: 'Chess search algorithms and JVM performance',
+    period: 'October – December 2026',
+    summary: 'A Java bitboard engine with selective search, a shared transposition table and bounded search admission.',
+    result: '38.5× faster median depth-4 search across 32 positions on Apple M4.',
+    description: 'A chess engine can get faster by searching fewer positions or by spending less time on each one. I changed both, then checked move generation against an independent engine and tested playing strength with paired openings.',
     highlights: [
-      { value: '5.41×', label: 'Geometric mean search speedup across 102 cases' },
-      { value: '90.4%', label: 'Fewer bytes allocated during search' },
-      { value: '2.65×', label: 'Local API throughput with 16 concurrent clients' },
-      { value: '79%', label: 'Lower p99 latency in the same local test' },
+      { value: '1,310 positions', label: 'Legal move sets matched python-chess on every sampled position, including castling, promotion and en passant.' },
+      { value: '22 wins · 1 draw · 1 loss', label: 'Full search and tapered evaluation against the conservative engine. Both played each of 12 held-out openings from both sides at 100 ms per move.' },
     ],
-    technicalLinks: [
-      { label: 'Architecture', url: 'https://github.com/SohamxP/chess-engine/blob/main/docs/architecture/README.md' },
-      { label: 'Benchmark report', url: 'https://github.com/SohamxP/chess-engine/blob/c8ee578e84781f420a476db899dba3f82698c918/docs/performance/phase05/FINAL_REPORT.md' },
-    ],
-    subtitle: 'Chess engine & personal improvement platform',
-    period: 'Oct 2026 – Nov 2026',
-    description: 'When I go over a game, it’s easy to convince myself I’d have found the right move once I’ve seen it. In PlySense, I can come back to the position a week later, write down my plan and try a move before I see what Stockfish recommends.',
     points: [
-      'I used perft to check legal move counts against known positions. For search, I used iterative deepening and alpha-beta pruning. Trying a good move early lets the engine rule out more of the alternatives.',
-      'Java Flight Recorder showed how much work went into copying boards. I started making and undoing moves on a scratch board, reused legal moves and tried moves that had helped cut off other branches earlier in the search.',
-      'I also fixed a bug that let the engine evaluate a position while the king was still in check and had legal replies. I applied that fix to the baseline as well. The optimized engine picked the same move and returned the same score in all 102 comparisons.',
-      'I wrote a Node.js load test for five Spring Boot endpoints. With 16 concurrent clients on my machine, throughput went from 4,448 to 11,782 requests a second and p99 latency fell from 39.7 to 8.2 ms.',
+      'Principal variation search tests alternatives with a narrow window. Late-move reductions and null-move pruning cut the tree further. Eagerly scoring every capture slowed the search despite visiting fewer nodes, so I kept the expensive exchange test for quiescence pruning.',
+      'Java Flight Recorder traced most sampled allocation to a scratch array in static exchange evaluation. Reusing that buffer took the profiled run from four GC pauses to zero.',
+      'Lazy SMP workers share position scores. Competing writers could mix a key with another entry’s score. Striped write locks now publish the pair together, and a reader treats an invalidated optimistic read as a cache miss. Extra workers improved aggregate node throughput much more than time to depth, so parallel search is opt-in through UCI.',
+      'Spring Boot bounds active searches and the waiting queue. In a short local overload burst, 193 of 300 searches received HTTP 503. All 100 recovery requests completed and the queue drained.',
     ],
-    tags: ['Java', 'Spring Boot', 'React', 'TypeScript', 'Stockfish', 'Docker'],
-    github: 'https://github.com/SohamxP/chess-engine',
+    tags: ['Java', 'Bitboards', 'JVM profiling', 'Spring Boot', 'Concurrency', 'Vue 3', 'Frappe UI'],
+    github: chessRepo,
     demo: 'https://plysense.sohampanchal.dev/',
+    walkthrough: { label: 'Search Lab', url: 'https://plysense.sohampanchal.dev/lab/search' },
+    technicalLinks: [
+      { label: 'Engineering case study', url: chessSnapshot + '/docs/ENGINEERING_CASE_STUDY.md' },
+      { label: 'Reproducibility guide', url: chessSnapshot + '/docs/REPRODUCIBILITY.md' },
+      { label: 'Move verification', url: chessSnapshot + '/docs/benchmarks/milestone-m10/python_chess_diff.json' },
+      { label: 'Paired tournament', url: chessSnapshot + '/docs/benchmarks/milestone-m10/holdout_tournament_100ms.json' },
+      { label: 'Overload and recovery', url: chessSnapshot + '/docs/benchmarks/milestone-m10/open_loop_saturation.json' },
+    ],
   },
   {
     name: 'CampusAI',
-    summary: 'Search course PDFs and practice with flashcards and quizzes.',
-    result: '43% lower median retrieval time with 100% Recall@5 on 24 queries',
     featured: 3,
-    highlights: [{"value":"43%","label":"Lower median retrieval latency in a controlled benchmark"},{"value":"100% Recall@5","label":"Across 24 labeled benchmark queries"}],
-    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/campus-ai#architecture"},{"label":"Evaluation & reliability","url":"https://github.com/SohamxP/campus-ai/blob/main/docs/release-verification.md"}],
-    subtitle: 'AI academic productivity platform',
-    period: 'May 2026 – Jun 2026',
-    description: 'I wanted to ask a question about my course material, see where the answer came from and turn it into something I could practice later.',
-    points: [
-      'I index PDFs in the background and combine keyword and semantic search results using reciprocal rank fusion. A cross-encoder then scores each candidate passage against the question.',
-      'How many passages did I actually need to score? When I halved that number, median retrieval time fell from 99.2 to 56.4 ms. All 24 labeled queries still had a relevant result in the top five.',
-      'I stream answers over Server-Sent Events and let the user cancel a response. To check what happens under load, I simulated 270 requests. 51 succeeded and the rate limiter returned HTTP 429 for the other 219.',
-      'Opening the dashboard for five courses used to take 11 API requests. I moved the aggregation into SQL so the dashboard could get everything in one request. The reference CI run passed 86 backend tests.',
+    subtitle: 'Information retrieval, vector indexing and distributed workers',
+    period: 'May – December 2026',
+    summary: 'A course-document search system with hybrid ranking, PostgreSQL vector indexes and recoverable background ingestion.',
+    result: 'Weighted rank fusion scored 0.7080 nDCG@10 on 300 held-out SciFact queries.',
+    description: 'When a student asks about a PDF, the answer depends on which passages survive retrieval. I measured how well lexical and dense search rank evidence, then tested what happens to those passages when a document changes or an ingestion worker stops.',
+    highlights: [
+      { value: '667 ms', label: 'Approximate recovery after killing a worker in the local synthetic queue test. A second attempt completed the job.' },
+      { value: '208 of 250', label: 'Requests shed with HTTP 429 during the local pooled overload phase. All 30 recovery requests were admitted.' },
     ],
-    tags: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL', 'pgvector', 'RAG'],
-    github: 'https://github.com/SohamxP/campus-ai',
+    points: [
+      'BM25 rewards exact terms. MiniLM embeddings retrieve related wording. Weighted reciprocal rank fusion combines their ranks without assuming their scores share a scale. A cross-encoder can rescore the shortlist, but it cost latency and lowered held-out ranking quality here.',
+      'Concurrent workers claim durable PostgreSQL jobs with SKIP LOCKED. A lease allows another process to resume after a crash. A worker must still own that lease to publish. New chunks and the active document version commit together so readers never see a partial replacement.',
+      'Index migration backfills a new version from a saved cursor, then switches the active index atomically. The previous version remains available for rollback. A database-backed course epoch invalidates cached results across processes.',
+      'In the migrated backend, row-level security scopes queries to the tenant inside each transaction. The pool resets context before reusing a connection. Global and per-user admission limits bound concurrent work. Request counters and latency histograms distinguish rejected requests from completed searches.',
+    ],
+    tags: ['Python', 'PostgreSQL', 'pgvector', 'FastAPI', 'Information retrieval', 'Vue 3', 'Frappe UI'],
+    github: campusRepo,
     demo: 'https://campusai.sohampanchal.dev',
+    walkthrough: { label: 'Retrieval Lab', url: 'https://campusai.sohampanchal.dev/engineering-lab/retrieval' },
+    technicalLinks: [
+      { label: 'Engineering case study', url: campusSnapshot + '/docs/ENGINEERING_CASE_STUDY.md' },
+      { label: 'Reproducibility guide', url: campusSnapshot + '/docs/REPRODUCIBILITY.md' },
+      { label: 'Worker recovery', url: campusSnapshot + '/benchmarks/eval_m5/durable_queue_report.json' },
+      { label: 'Pooled retrieval load test', url: campusSnapshot + '/benchmarks/eval_m8b_pooled/retrieval_saturation_report.json' },
+      { label: 'Migration and rollout', url: campusSnapshot + '/docs/MIGRATION_AND_ROLLOUT.md' },
+    ],
   },
   {
     name: 'Hotel Management Platform',

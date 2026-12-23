@@ -247,3 +247,22 @@ test('résumé opens and downloads the same PDF', async ({page,request}) => {
   expect(tab).not.toBe(page);
   expect(navigation.method()).toBe('GET');
 });
+
+for (const [project, slug, chartCount] of [['PlySense', 'plysense', 1], ['CampusAI', 'campusai', 2]]) {
+  test(project + ' evidence and screenshots at mobile and desktop widths', async ({page}) => {
+    await page.goto('/work');
+    await page.getByRole('link', {name: project + ' case study'}).click();
+    await expect(page).toHaveURL(new RegExp('/work/' + slug + '/?$'));
+    await expect(page.locator('.comparison')).toHaveCount(chartCount);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      for (const image of await page.locator('.personal-gallery img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty('naturalWidth', 1360);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const audit = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(audit.violations).toEqual([]);
+    }
+  });
+}

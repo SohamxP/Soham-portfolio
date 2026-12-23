@@ -69,6 +69,19 @@ function ProjectMedia({project}) {
     ))}
   </div>;
 }
+function BenchmarkFigure({comparison}) {
+  const { title, labels, values, maximum = Math.max(...values), digits = 3, unit, note, url, source } = comparison;
+  return <figure className="comparison">
+    <figcaption><strong>{title}</strong></figcaption>
+    {labels.map((label, i) => <div className="bar-row" key={label}>
+      <span>{label}</span>
+      <span aria-hidden="true"><i style={{ width: (100 * values[i] / maximum) + '%' }}/></span>
+      <span>{values[i].toFixed(digits)} {unit}</span>
+    </div>)}
+    <p>{note} <Out href={url}>{source}</Out></p>
+  </figure>;
+}
+
 function Highlights({project}) {
   return <dl className="project-highlights">{project.highlights.map(h =>
     <div className="project-highlight" key={h.value}><dt>{h.value}</dt><dd>{h.label}</dd></div>
@@ -103,7 +116,7 @@ export function ProjectCaseStudy({project}) {
     {detail.reasoning && <p>{detail.reasoning}</p>}
     <h2>Engineering decisions</h2>
     <ul className="detail-list">{project.points.map(p => <li key={p}>{p}</li>)}</ul>
-    {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2><Highlights project={project}/></>}
+    {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2>{detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}<Highlights project={project}/></>}
     <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
     <h2>Limitations</h2><p>{detail.limitation}</p>
     <h2>Next step</h2><p>{detail.next}</p>
