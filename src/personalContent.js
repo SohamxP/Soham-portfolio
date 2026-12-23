@@ -1,4 +1,5 @@
 import { streakMilestone, username } from './chessRatings.js';
+import { chessSnapshot, campusSnapshot } from './data';
 import inferenceArticle from './articles/inference-engine';
 import { candidatesArticle } from './articles/candidates';
 
@@ -89,23 +90,48 @@ export const caseDetails = {
     next: 'Profile the page gathers on NVIDIA hardware before deciding whether a specialized kernel is worthwhile.',
   },
   plysense: {
-    architecture: 'When you play against PlySense, the React board sends your moves to my Java engine through Spring Boot. For game review, I wanted a second opinion. Stockfish runs in a Web Worker in your browser and I save its evaluations in IndexedDB.',
-    reasoning: 'I tried splitting the deeper searches between two workers. Replaying the same searches for a 75-move game took about four seconds instead of eight. But across the three games, the recommended move changed 12 times per run. That could change the very move I’d ask you to practice, so I kept one worker.',
-    limitation: 'I measured the Java engine against the corrected baseline on my machine. The API numbers don’t tell me how much traffic the live site can handle. And the worker experiment timed a replay of Stockfish searches, not a full game review.',
-    next: 'I’d like to go back to the positions where the two workers disagreed and see how often that would actually change which mistakes show up in practice.',
+    architecture: 'The restored Vue 3 and Frappe UI board sends moves to Spring Boot. The game service checks legality and admits a bounded search. Inside the engine, bitboards track piece occupancy and reversible moves let the search reuse one position as it explores the tree. Browser Stockfish runs separately for private game review.',
+    reasoning: 'I kept one browser review worker. Splitting a replay across workers was faster but changed some recommended moves, which could change the positions selected for practice.',
+    comparisons: [{
+      title: 'Median depth-4 search time',
+      labels: ['Pinned baseline', 'Final · original evaluator', 'Final · tapered evaluator'],
+      values: [14.884, 0.422, 0.387], unit: 'ms',
+      note: 'Median of three JVM fork medians over the same 32 positions on Apple M4. Baseline c8ee578 versus the final engine includes changes to search, evaluation and execution. Across the corpus, median allocated bytes fell from 2.72 GB to 8.52 kB.',
+      source: 'Depth-4 fork CSVs', url: chessSnapshot.replace('/blob/', '/tree/') + '/docs/benchmarks/milestone-m10',
+    }],
+    limitation: 'The paired tournament compares two internal configurations. It establishes neither an absolute Elo rating nor strength against external engines. The loopback overload test used a single active search and a two-request queue. Sustained deployment capacity is unmeasured.',
+    next: 'Compare time to depth and playing strength at longer time controls before changing the single-threaded API default.',
   },
-  campusai: { next: "Expand the labeled query set and evaluate whether answers cite the right passages.", reasoning: "Scoring fewer candidates saves time, but a relevant passage dropped before reranking cannot be recovered.", architecture: 'CampusAI indexes course PDFs in PostgreSQL with pgvector. It combines keyword and vector search results, reranks the most promising passages and streams an answer with sources.', limitation: 'The retrieval evaluation is limited to 24 labeled queries. The recorded CI and controlled reliability checks do not establish production capacity or answer quality on all documents.' },
+  campusai: {
+    architecture: 'The Vue 3 and Frappe UI study workspace connects to an Express API and a FastAPI retrieval service. Each course scopes the passages available to search. PostgreSQL stores text, embeddings and source references so a streamed answer can point back to its PDF.',
+    reasoning: 'The public engineering labs replay recorded experiments. In the isolated migration setup, ingestion workers stage new document versions while readers keep querying the last complete version.',
+    comparisons: [{
+      title: 'Held-out SciFact ranking · nDCG@10',
+      labels: ['Tuned BM25', 'Dense MiniLM', 'Weighted fusion', 'Fusion + rerank (10)'],
+      values: [0.6677, 0.6451, 0.7080, 0.6843], maximum: 1, digits: 4,
+      note: 'Higher scores put human-labeled relevant abstracts nearer the top. Tuning used 200 development queries, followed by 300 held-out queries on CPU. Reranking ten candidates raised p95 latency from 13.63 to 194.95 ms. These in-memory timings exclude database access and generation.',
+      source: 'Ranking trials', url: campusSnapshot + '/benchmarks/eval_m3/retrieval_optimization_report.json',
+    }, {
+      title: 'Vector index lookup · p95 latency',
+      labels: ['Exact scan', 'HNSW · ef 20', 'IVFFlat · 10 probes'],
+      values: [1.834, 0.224, 0.152], unit: 'ms',
+      note: 'On 17,135 real SciFact chunks and 300 queries, HNSW recovered 95.33% of the exact top ten neighbors. IVFFlat was faster at ten probes but recovered 88.53%. This measures index agreement. SciFact relevance labels are used only in the ranking evaluation above.',
+      source: 'pgvector trials and query plans', url: campusSnapshot + '/benchmarks/eval_m4_semantic/pgvector_semantic_report.json',
+    }],
+    limitation: 'The queue crash test used synthetic jobs without PDF extraction or model inference. Distributed workers ran on one machine. Durable queue mode, lifecycle migrations and database-enforced tenant isolation are opt-in backend configurations. Their public deployment status is unverified. SciFact passage rankings do not measure generated answer quality.',
+    next: 'Evaluate whether answers cite the right passages on independently labeled course material.',
+  },
   'hotel-management-platform': { next: "Stress-test simultaneous booking attempts for the same room.", reasoning: "The form can flag a conflict with an existing reservation. But if two guests check the same dates at the same time, both might see an available room. I run the overlap check and the reservation write in one serializable transaction.", architecture: 'The React Native app calls an Express API that manages bookings in PostgreSQL through Prisma. JWT authorization and signature-verified Stripe webhooks support the workflow.', limitation: 'Stripe is in test mode. Integration tests support reservation correctness under the tested conditions, not production certification.' },
   ridewise: { next: "Compare prediction errors by neighborhood and time of day.", reasoning: "I held out later rides so the model had to predict future trips using earlier data. A random split would mix those time periods.", architecture: 'The Android app sends a route to a FastAPI service. Separate XGBoost models estimate fares for each provider using historical trips and route data.', limitation: 'Predictions are historical NYC fare estimates, not live Uber or Lyft quotes. Outside the NYC model coverage, routing is available without fare prediction.' },
 };
 export const screenshots = {
   plysense: [
-    { src: '/plysense-review.png', thumbnail: '/thumbs/plysense-review.jpg', width: 1440, height: 1280, alt: 'PlySense reviewing Morphy’s knight sacrifice on b5 in the Opera Game with local Stockfish analysis.' },
-    { src: '/plysense-training.png', width: 1440, height: 1889, alt: 'Decision Lab asking for a plan before replaying a position as Black.' },
+    { src: '/ply-board.png', thumbnail: '/thumbs/ply-board.jpg', width: 1360, height: 960, alt: 'PlySense bitboard inspector showing board occupancy alongside its binary representation.' },
+    { src: '/ply-search.png', width: 1360, height: 960, alt: 'The search lab steps through alpha-beta pruning on an illustrative game tree.' },
   ],
   campusai: [
-    { src: '/campusai-answer.png', thumbnail: '/thumbs/campusai-answer.jpg', width: 1440, height: 930, alt: 'CampusAI demo with a sample answer comparing breadth-first and depth-first search.' },
-    { src: '/campusai-flashcards.png', width: 1440, height: 930, alt: 'A sample flashcard on shortest paths with a reference to page 7 of the course material.' },
+    { src: '/campus-index.png', thumbnail: '/thumbs/campus-index.jpg', width: 1360, height: 960, alt: 'CampusAI comparing index latency and neighbor recall for recorded SciFact vector searches.' },
+    { src: '/campus-ranking.png', width: 1360, height: 960, alt: 'The retrieval lab compares keyword and dense rankings for a synthetic course question.' },
   ],
   'llm-inference-engine': [
     { src: '/inference-lab.png', thumbnail: '/thumbs/inference-lab.jpg', width: 1280, height: 1024, alt: 'Inference Lab playground showing a completed generation and timing measurements for that request.' },
