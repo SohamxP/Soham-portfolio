@@ -114,6 +114,7 @@ test('published inference essay links to its case study and back', async ({page}
   await expect(article).toHaveAttribute('href', path);
   await article.click();
   await expect(page.locator('.writing-header .article-meta time')).toHaveText('Dec 15, 2026');
+  await expect(page.locator('.writing-header time[datetime="2026-12-29"]')).toHaveText('Dec 29, 2026');
   await expect(page.locator('.writing-header')).not.toContainText('Local draft');
   await page.getByText('Read the case study').click();
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
@@ -266,3 +267,61 @@ for (const [project, slug, chartCount] of [['PlySense', 'plysense', 1], ['Campus
     }
   });
 }
+
+test('search finds project technologies and multi-word topics', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Search website'}).click();
+  const input = page.getByRole('combobox');
+  for (const [project, queries] of [
+    ['LLM Inference Engine', ['Python', 'inference', 'ML infrastructure', 'AI inference optimization', 'distributed systems', 'scheduling']],
+    ['PlySense', ['Java', 'algorithms', 'concurrency', 'performance engineering']],
+    ['CampusAI', ['databases', 'PostgreSQL', 'information retrieval']],
+    ['RideWise', ['cloud computing', 'Java Android']],
+  ]) {
+    for (const query of queries) {
+      await input.fill(query);
+      await expect(page.getByRole('option').getByText(project, {exact: true}), query).toBeVisible();
+    }
+  }
+  await page.keyboard.press('Enter');
+  await expect(page.locator('h1')).toHaveText('RideWise');
+  await expect(page.locator('main')).toContainText('299,466 later trips');
+});
+
+test('project results and metadata survive prerendering', async ({request, page}) => {
+  for (const [slug, evidence] of [
+    ['llm-inference-engine', ['52.75 ms', '29.24 ms', '480 ms', '42.97 ms']],
+    ['plysense', ['38.5×', '58.97', '1,310 positions', '16,941']],
+    ['campusai', ['0.7080', '97.27%', '1,623.38', '68.8%', '208 of 250']],
+  ]) {
+    const path = '/work/' + slug;
+    expect(routes).toContain(path);
+    const html = (await (await request.get(path)).text()).replaceAll('<!-- -->', '');
+    for (const value of evidence) expect(html).toContain(value);
+    expect(html).toContain('property="og:url" content="https://sohampanchal.dev' + path + '"');
+    expect(html).toMatch(/property="og:image" content="https:\/\/sohampanchal.dev\/[^"]+\.png"/);
+    await page.goto(path);
+    await page.getByRole('link', {name: /Measurements/}).click();
+    await expect(page.locator('#results')).toBeInViewport();
+    const summary = page.locator('.case-sources summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    const sources = page.locator('.case-sources a');
+    await expect(sources.first()).toBeVisible();
+    for (const link of await sources.all()) {
+      await expect(link).toHaveAttribute('href', /github\.com\/SohamxP\/[^/]+\/blob\/[a-f0-9]{40}\//);
+    }
+  }
+});
+
+test('current interests, archive and dated milestone stay distinct', async ({page}) => {
+  await page.goto('/lately');
+  await expect(page.locator('.personal-streak')).toContainText('236-day streak');
+  await expect(page.locator('.personal-streak')).toContainText('Dec 29, 2026');
+  await expect(page.getByRole('link', {name: /ReheSoham/})).toHaveAttribute('href', 'https://www.chess.com/member/ReheSoham');
+  const watching = page.locator('#interests');
+  await expect(watching.getByRole('link', {name: /The Flash — Season 4/})).toHaveAttribute('href',
+    'https://tv.apple.com/us/season/season-4/umc.cmc.61jlz7b2cr9jnxndmjqa0wk0k?showId=umc.cmc.2urshcbgirl699xzm1uc6xxb4');
+  await expect(watching).toContainText('GRANDMASTERS');
+  await expect(page.locator('.personal-archive-interest')).toContainText('World Chess Championship');
+});
