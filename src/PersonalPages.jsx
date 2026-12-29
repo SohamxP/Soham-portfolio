@@ -27,7 +27,6 @@ export function ProjectList({ projects, featured = false }) {
             <h3>{project.name}</h3>
             <p>{project.summary}</p>
             <p className="result">{project.result}</p>
-            <div className="tags">{project.tags.slice(0,id === 'llm-inference-engine' ? 4 : 3).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
           </div>
         </div>
         <div className="project-links">
@@ -98,14 +97,14 @@ export function ProjectCaseStudy({project}) {
     <PageHeading title={project.name} description={project.subtitle}/>
     <p className="personal-meta">{project.period}</p>
     <p>{project.description}</p>
+    {project.featured && !inference && <p className="case-result">{project.result}</p>}
     {inference && <>
       <p>{detail.architecture}</p>
       <h2>Local results · Apple M4</h2>
       <Highlights project={project}/>
-      <h2>Inference Lab</h2>
-      <p>Stream a live completion and inspect its client timings in the Vue and Frappe UI playground. Performance Lab displays recorded trials. The scheduler view replays recorded admissions and simulates replica routing.</p>
     </>}
     <div className="project-links">
+      {project.featured && <a href="#results">Measurements ↓</a>}
       {project.github && <Out href={project.github}>GitHub</Out>}
       {project.demo && <Out href={project.demo}>Live demo</Out>}
       {project.walkthrough && <Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}
@@ -116,9 +115,16 @@ export function ProjectCaseStudy({project}) {
     {detail.reasoning && <p>{detail.reasoning}</p>}
     <h2>Engineering decisions</h2>
     <ul className="detail-list">{project.points.map(p => <li key={p}>{p}</li>)}</ul>
-    {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2>{detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}<Highlights project={project}/></>}
+    {inference ? <InferenceResults detail={detail}/> : <>
+      <h2 id="results">Results and evidence</h2>
+      {detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}
+      <Highlights project={project}/>
+    </>}
     {detail.load && <><h2>What happened under load</h2><p>{detail.load}</p></>}
-    <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
+    <details className="case-sources">
+      <summary>Source files and evidence</summary>
+      <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
+    </details>
     <h2>Limitations</h2><p>{detail.limitation}</p>
     <h2>Next step</h2><p>{detail.next}</p>
     <h2>Technology</h2>

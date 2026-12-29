@@ -5,12 +5,12 @@ import { screenshots, publishedArticles, projectPath, articlePath } from './pers
 
 const origin = 'https://sohampanchal.dev';
 const routes = [
-  ['/', 'Soham Panchal', 'Computer Science at UT Arlington. I build backend systems, search tools and AI infrastructure in Java and Python.'],
+  ['/', 'Soham Panchal | Backend systems and AI infrastructure', 'Computer science student at UT Arlington with a mathematics minor. I build backend systems, search tools and AI infrastructure in Java and Python.'],
   ['/work', 'Work', 'Engineering projects, benchmarks and my backend and platform internship at E-Sutra Technologies.'],
   ['/writing', 'Writing', 'Essays and notes on chess, engineering and other interests.'],
-  ['/lately', 'Lately', 'Working on PlySense, playing chess, music and what I’ve been following lately.'],
+  ['/lately', 'Lately', 'Chess, music and what I’m watching, including season four of The Flash.'],
   ['/about', 'About', 'Computer science, mathematics and tutoring at UT Arlington, plus my interest in ML infrastructure and backend reliability.'],
-  ...projects.map(p => [projectPath(p), p.name, p.description]),
+  ...projects.map(p => [projectPath(p), p.name + ' · ' + p.subtitle, p.summary + ' ' + p.result]),
   ...publishedArticles.map(a => [articlePath(a), a.title, a.summary, a]),
   ['/404', 'Page not found', 'This page does not exist.'],
 ];

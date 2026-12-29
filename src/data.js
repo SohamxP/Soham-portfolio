@@ -78,9 +78,10 @@ const hotelSnapshot = hotelRepo + '/blob/3bdec1b0bb9ca8765d52339d21f93cb52fdb18c
 export const projects = [
   {
     name: 'LLM Inference Engine',
-    summary: 'I wrote the decoding loop for a PyTorch inference server and tested how to share one model between short and long requests.',
+    summary: 'My PyTorch server batches short and long requests between tokens. I tested how scheduling changes the wait for a response.',
     result: 'KV caching cut median generation time from 713 to 159 ms on Apple M4 MPS (192 input tokens, 32 output).',
     featured: 1,
+    topics: ['AI inference optimization', 'AI infrastructure', 'resource scheduling', 'memory management', 'cloud computing', 'performance engineering', 'observability'],
     subtitle: 'ML infrastructure and distributed systems',
     period: 'December 2026',
     description: 'What happens to a short request when someone else submits a long prompt? I built a FastAPI server to test how batching, memory limits and routing change the wait for the first token.',
@@ -112,9 +113,10 @@ export const projects = [
   {
     name: 'PlySense',
     featured: 2,
+    topics: ['performance engineering', 'memory management', 'parallel search'],
     subtitle: 'Chess search algorithms and JVM performance',
     period: 'October – December 2026',
-    summary: 'I built a Java chess engine to play against and a browser tool that turns mistakes from my games into practice positions.',
+    summary: 'A Java chess engine to play against and a browser tool that turns mistakes from my games into practice positions.',
     result: 'Median depth-4 search fell from 14.884 to 0.387 ms across 32 positions on Apple M4 (38.5× speedup).',
     description: 'I use PlySense to go back over a game and try the decisions again. Stockfish runs in the browser for that review. For the opponent I built in Java, I wanted to see how much faster I could search the same positions.',
     highlights: [
@@ -148,9 +150,10 @@ export const projects = [
   {
     name: 'CampusAI',
     featured: 3,
+    topics: ['databases', 'concurrency', 'fault tolerance', 'ranking'],
     subtitle: 'Information retrieval, vector indexing and distributed workers',
     period: 'May – December 2026',
-    summary: 'I tested which search results to show for a question about a course PDF and how to keep them available during a failed upload.',
+    summary: 'Course PDF search with hybrid ranking and a PostgreSQL queue that can recover from a failed upload.',
     result: 'Weighted rank fusion scored 0.7080 nDCG@10 on 300 held-out SciFact queries.',
     description: 'A student can phrase a question differently from the textbook. I combined keyword and vector search, then tested whether adding a second model to sort the matches was worth the wait.',
     highlights: [
@@ -180,6 +183,7 @@ export const projects = [
   },
   {
     name: 'Hotel Management Platform',
+    topics: ['databases', 'concurrency', 'transactions'],
     summary: 'Managing room availability, reservations and billing in PostgreSQL.',
     result: 'Serializable transactions prevent overlapping reservations.',
     highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
@@ -201,6 +205,7 @@ export const projects = [
   },
   {
     name: 'RideWise',
+    topics: ['cloud computing', 'machine learning systems'],
     summary: 'Comparing pickup locations and estimated fares across New York City.',
     result: 'Lyft base fare predictions reached R² 0.894 on 73,894 later trips.',
     highlights: [

@@ -32,12 +32,11 @@ function Comparison({row}) {
 
 export function InferenceResults({detail}) {
   return <>
-    <h2>Local benchmarks · Apple M4</h2>
+    <h2 id="results">Local benchmarks · Apple M4</h2>
     <p>I ran these tests on a MacBook Air with 16 GB of unified memory. The caching and batching tests use DistilGPT2 on MPS. The <a href={engineSnapshot + '/README.md#reproduce-measurements'}>published batching results</a> summarize six alternating runs per mode after warm-up. Both scripts check token IDs against serial greedy decoding. <a href={engineSnapshot + '/benchmarks/batch.py'}>Fixed batch</a> · <a href={engineSnapshot + '/benchmarks/continuous.py'}>Continuous batch</a></p>
     <p>Inspect the raw trials for <a href={engineSnapshot + '/benchmarks/admission-m4-mps.json'}>admission</a>, <a href={engineSnapshot + '/benchmarks/scheduling-m4-mps.json'}>chunked prefill</a> and <a href={engineSnapshot + '/benchmarks/paged-m4-mps.json'}>paged versus dense storage</a>. Each chart below uses its own scale.</p>
     {detail.benchmarks.map(row => <Comparison key={row.script} row={row}/>)}
     <h2>Public demo · Cloud Run CPU</h2>
     <p>The demo shares a generation quota across visitors. Performance Lab reads archived trials, so exploring a load test sends no prompts to the model. The routing visualization is a simulation.</p>
-    <h2>Code and methodology</h2>
   </>;
 }
