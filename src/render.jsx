@@ -5,12 +5,12 @@ import { screenshots, publishedArticles, projectPath, articlePath } from './pers
 
 const origin = 'https://sohampanchal.dev';
 const routes = [
-  ['/', 'Soham Panchal', 'Computer Science at UT Arlington. I build backend systems, search tools and AI infrastructure in Java and Python.'],
+  ['/', 'Soham Panchal | Backend systems and AI infrastructure', 'Computer science student at UT Arlington with a mathematics minor. I build backend systems, search tools and AI infrastructure in Java and Python.'],
   ['/work', 'Work', 'Engineering projects, benchmarks and my backend and platform internship at E-Sutra Technologies.'],
   ['/writing', 'Writing', 'Essays and notes on chess, engineering and other interests.'],
-  ['/lately', 'Lately', 'Working on PlySense, playing chess, music and what I’ve been following lately.'],
+  ['/lately', 'Lately', 'Chess, music and what I’m watching, including season four of The Flash.'],
   ['/about', 'About', 'Computer science, mathematics and tutoring at UT Arlington, plus my interest in ML infrastructure and backend reliability.'],
-  ...projects.map(p => [projectPath(p), p.name, p.description]),
+  ...projects.map(p => [projectPath(p), p.name + ' · ' + p.subtitle, p.summary + ' ' + p.result]),
   ...publishedArticles.map(a => [articlePath(a), a.title, a.summary, a]),
   ['/404', 'Page not found', 'This page does not exist.'],
 ];
@@ -21,7 +21,7 @@ export function pages() {
     const preview = path.startsWith('/work/') && screenshots[path.slice(6)]?.[0];
     const title = path === '/' ? name : name + ' | ' + profile.name;
     const person = { '@type': 'Person', name: profile.name, url: origin, sameAs: [profile.github, profile.linkedin] };
-    const schema = article ? { '@type': 'Article', headline: name, datePublished: article.date, author: person, url } : person;
+    const schema = article ? { '@type': 'Article', headline: name, datePublished: article.date, dateModified: article.updatedAt, author: person, url } : person;
     const head = renderToString(<>
       <title>{title}</title>
       <meta name="description" content={description}/>

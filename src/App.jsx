@@ -134,7 +134,10 @@ const searchItems = [
   { name: 'Lately', hint: 'Music, chess and current interests', url: '/lately' },
   { name: 'About', hint: 'Background and education', url: '/about' },
   { name: 'Experience', hint: 'E-Sutra Technologies', url: '/work#experience' },
-  ...projects.map(p => ({ name: p.name, hint: p.subtitle, url: projectPath(p) })),
+  ...projects.map(p => ({
+    name: p.name, hint: p.subtitle, url: projectPath(p),
+    terms: [...p.tags, ...(p.topics || []), p.summary, p.result],
+  })),
   ...articles.map(a => ({ name: a.title, hint: a.category, url: articlePath(a) })),
   { name: 'Education', hint: 'University of Texas at Arlington', url: '/about#education' },
   { name: 'Stack', hint: 'Technologies I work with', url: '/work#stack' },
@@ -147,7 +150,11 @@ function CommandPalette({ onClose }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
   const inputRef = useRef(null);
-  const filtered = searchItems.filter(i => `${i.name} ${i.hint}`.toLowerCase().includes(query.toLowerCase()));
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const filtered = searchItems.filter(({ name, hint, terms = [] }) => {
+    const text = [name, hint, ...terms].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
   const modal = useRef(null);
   const closeButton = useRef(null);
   function cycleFocus(event) {
@@ -179,7 +186,7 @@ function CommandPalette({ onClose }) {
   }
   return <dialog onKeyDown={cycleFocus} ref={modal} className="dialog-backdrop" aria-label="Search website" onCancel={onClose} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className="command-dialog">
-      <div className="command-search"><Icon name="search" size={20}/><input role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant={filtered.length ? 'command-' + selected : undefined} ref={inputRef} value={query} onChange={e => {setQuery(e.target.value); setSelected(0);}} onKeyDown={e => {if(e.key === 'ArrowDown'){e.preventDefault();setSelected(v=>Math.max(0,Math.min(v+1,filtered.length-1)));}if(e.key === 'ArrowUp'){e.preventDefault();setSelected(v=>Math.max(0,v-1));}if(e.key === 'Enter') activate(filtered[selected]);if(e.key === 'Escape') onClose();}} placeholder="Search for a command..." aria-label="Search commands"/><button ref={closeButton} type="button" onClick={onClose} aria-label="Close search"><Icon name="close" size={17}/></button></div>
+      <div className="command-search"><Icon name="search" size={20}/><input role="combobox" aria-expanded="true" aria-controls="commands" aria-autocomplete="list" aria-activedescendant={filtered.length ? 'command-' + selected : undefined} ref={inputRef} value={query} onChange={e => {setQuery(e.target.value); setSelected(0);}} onKeyDown={e => {if(e.key === 'ArrowDown'){e.preventDefault();setSelected(v=>Math.max(0,Math.min(v+1,filtered.length-1)));}if(e.key === 'ArrowUp'){e.preventDefault();setSelected(v=>Math.max(0,v-1));}if(e.key === 'Enter') activate(filtered[selected]);if(e.key === 'Escape') onClose();}} placeholder="Search pages, projects and tools…" aria-label="Search commands"/><button ref={closeButton} type="button" onClick={onClose} aria-label="Close search"><Icon name="close" size={17}/></button></div>
       <p className="command-label">Jump to</p><div className="command-results" id="commands" role="listbox" aria-label="Destinations">{filtered.length ? filtered.map((item, i) => <button type="button" role="option" tabIndex={-1} aria-selected={i === selected} id={"command-"+i} key={item.name} className={`command-item ${i === selected ? 'selected' : ''}`} onMouseMove={()=>setSelected(i)} onClick={()=>activate(item)}><Icon name={item.external ? 'arrow' : 'terminal'} size={16}/><span><strong>{item.name}</strong><small>{item.hint}</small></span><span className="command-action">↵</span></button>) : null}</div>{!filtered.length && <p className="no-results" role="status">No matches found.</p>}
       <div className="command-footer">Navigate with ↑ ↓ <span>↵ Select</span><span>Esc Close</span></div>
     </div>

@@ -27,7 +27,6 @@ export function ProjectList({ projects, featured = false }) {
             <h3>{project.name}</h3>
             <p>{project.summary}</p>
             <p className="result">{project.result}</p>
-            <div className="tags">{project.tags.slice(0,id === 'llm-inference-engine' ? 4 : 3).map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
           </div>
         </div>
         <div className="project-links">
@@ -98,14 +97,14 @@ export function ProjectCaseStudy({project}) {
     <PageHeading title={project.name} description={project.subtitle}/>
     <p className="personal-meta">{project.period}</p>
     <p>{project.description}</p>
+    {project.featured && !inference && <p className="case-result">{project.result}</p>}
     {inference && <>
       <p>{detail.architecture}</p>
       <h2>Local results · Apple M4</h2>
       <Highlights project={project}/>
-      <h2>Inference Lab</h2>
-      <p>Stream a live completion and inspect its client timings in the Vue and Frappe UI playground. Performance Lab displays recorded trials. The scheduler view replays recorded admissions and simulates replica routing.</p>
     </>}
     <div className="project-links">
+      {project.featured && <a href="#results">Measurements ↓</a>}
       {project.github && <Out href={project.github}>GitHub</Out>}
       {project.demo && <Out href={project.demo}>Live demo</Out>}
       {project.walkthrough && <Out href={project.walkthrough.url}>{project.walkthrough.label}</Out>}
@@ -116,8 +115,16 @@ export function ProjectCaseStudy({project}) {
     {detail.reasoning && <p>{detail.reasoning}</p>}
     <h2>Engineering decisions</h2>
     <ul className="detail-list">{project.points.map(p => <li key={p}>{p}</li>)}</ul>
-    {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2>{detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}<Highlights project={project}/></>}
-    <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
+    {inference ? <InferenceResults detail={detail}/> : <>
+      <h2 id="results">Results and evidence</h2>
+      {detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}
+      <Highlights project={project}/>
+    </>}
+    {detail.load && <><h2>What happened under load</h2><p>{detail.load}</p></>}
+    <details className="case-sources">
+      <summary>Source files and evidence</summary>
+      <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
+    </details>
     <h2>Limitations</h2><p>{detail.limitation}</p>
     <h2>Next step</h2><p>{detail.next}</p>
     <h2>Technology</h2>
@@ -152,7 +159,7 @@ function ArticleFigure({media}) {
 export function ArticlePage({article}) {
   return <article className="personal-article writing-article">
     <a className="personal-back" href="/writing">← All writing</a>
-    <header className="writing-header"><ArticleMeta article={article}/><h1>{article.title}</h1><p className="writing-subtitle">{article.summary}</p></header>
+    <header className="writing-header"><ArticleMeta article={article}/><h1>{article.title}</h1>{article.updatedAt && <p className="personal-meta">Updated <time dateTime={article.updatedAt}>{noteDate(article.updatedAt)}</time></p>}<p className="writing-subtitle">{article.summary}</p></header>
     {article.cover && <ArticleFigure media={article.cover}/>}
     {article.sections.map((s,index)=><section className="writing-section" key={s.title||index}>{s.title && <h2>{s.title}</h2>}{s.paragraphs.map((paragraph,i)=><p key={i}><ArticleText value={paragraph}/></p>)}{s.media && <ArticleFigure media={s.media}/>}{s.code&&<pre><code>{s.code}</code></pre>}</section>)}
     {article.project && <><h2>Related project</h2><a className="personal-more" href={'/work/'+article.project}>Read the case study ↗</a></>}
