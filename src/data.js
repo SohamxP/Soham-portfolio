@@ -1,7 +1,7 @@
 export const profile = {
   name: 'Soham Panchal',
-  headline: 'UT Arlington · Computer Science · May 2028',
-  tagline: 'I build backend systems, search tools and AI infrastructure in Java and Python. I like finding out where things slow down and testing what makes them faster.',
+  headline: 'UT Arlington · Computer Science · Math minor · May 2028',
+  tagline: 'I build backend systems and AI infrastructure in Java and Python. I like figuring out why a request takes so long, especially when most of that time is spent waiting.',
   location: 'Arlington, Texas, USA',
   email: 'work.panchalsoham@gmail.com',
   github: 'https://github.com/SohamxP',
@@ -10,7 +10,7 @@ export const profile = {
 };
 
 export const about = [
-  "I’m a Computer Science student at UT Arlington with a minor in Mathematics. Java and Python are my strongest languages, and I enjoy building across the stack, especially when a project involves algorithms, backend systems, or applied AI.",
+  "I’m a Computer Science student at UT Arlington with a minor in Mathematics. Java is my strongest language, followed by Python. I’m interested in backend engineering and AI infrastructure.",
   "I’m usually curious about where the time goes. How much time does my chess engine spend copying the board just to try a move? If my inference server can handle four requests at once and three of them are done, why is the fifth person still waiting?",
   "I’m also interested in backend reliability, especially what happens when a client disconnects or two orders compete for the same inventory. As a math tutor, I’ve learned to break problems into smaller steps and explain them clearly.",
 ];
@@ -24,11 +24,11 @@ export const experience = [
     location: 'Mumbai, India',
     period: 'Jun 2026 – Aug 2026',
     points: [
-      'Built 10 REST API endpoints for search, inventory and orders with Node.js, Express.js and PostgreSQL. Asynchronous processing and more efficient data access cut p99 latency by 63% and increased throughput to 3.2× the baseline.',
-      'Used PostgreSQL execution plans to tune queries across 10,000+ records. Normalized the schema, applied seven migrations and added seven indexes, reducing catalog query latency by 45% and redundant queries by 50%.',
-      'Used row-level locks, atomic transactions and idempotency to handle concurrent inventory updates. Observed zero duplicate transactions across 3,000+ simulated operations.',
-      'Implemented bounded retries with exponential backoff, transaction rollbacks and resource-level authorization. Verified recovery across 12 failure scenarios.',
-      'Refactored backend services and added 40 automated unit and integration tests, raising module-level test coverage from 70% to 80%. Added structured logging to help trace failures to their cause.',
+      'Built 10 REST endpoints for search, inventory and orders using Node.js, Express.js and PostgreSQL. Asynchronous processing and fewer data access bottlenecks cut p99 latency by 63% and brought throughput to 3.2× baseline.',
+      'Used query plans to tune PostgreSQL queries over 10,000+ records. Normalized the schema, applied seven migrations and added seven indexes. Catalog query latency fell by 45% and redundant queries by 50%.',
+      'Protected inventory updates with row-level locking, atomic transactions and idempotency. I saw no duplicate transactions in 3,000+ simulated operations.',
+      'Added resource-level authorization and bounded retries with exponential backoff. Implemented transaction rollbacks and verified recovery across 12 failure scenarios.',
+      'Wrote 40 unit and integration tests. Module coverage rose from 70% to 80%. Structured logs helped me trace failures back to their cause.',
     ],
     tags: ['REST APIs', 'PostgreSQL', 'Concurrency', 'Reliability', 'Testing'],
   },
@@ -69,6 +69,11 @@ const chessRepo = 'https://github.com/SohamxP/chess-engine';
 const campusRepo = 'https://github.com/SohamxP/campus-ai';
 export const chessSnapshot = chessRepo + '/blob/e35e158d00ab209519dd63a31e67f4efdf61fdf3';
 export const campusSnapshot = campusRepo + '/blob/c53a3e9ff39e3c792607b488106ff6ab09626c72';
+
+const rideRepo = 'https://github.com/SohamxP/RideWise';
+const rideSnapshot = rideRepo + '/blob/ac3b27da35190042c94cc96110a6b92aecc6a127';
+const hotelRepo = 'https://github.com/SohamxP/hotel-management-app';
+const hotelSnapshot = hotelRepo + '/blob/3bdec1b0bb9ca8765d52339d21f93cb52fdb18cf';
 
 export const projects = [
   {
@@ -176,40 +181,48 @@ export const projects = [
   {
     name: 'Hotel Management Platform',
     summary: 'Managing room availability, reservations and billing in PostgreSQL.',
-    result: 'Serializable transactions prevent overlapping reservations',
+    result: 'Serializable transactions prevent overlapping reservations.',
     highlights: [{"value":"Transaction-safe bookings","label":"Serializable PostgreSQL transactions and overlap detection"}],
     technicalLinks: [
       { label: 'Room rates report (demo)', url: '/hotel-reports.png' },
-      { label: 'Architecture', url: 'https://github.com/SohamxP/hotel-management-app#production-architecture' },
-      { label: 'Engineering decisions', url: 'https://github.com/SohamxP/hotel-management-app#engineering-evolution' },
+      { label: 'Reservation transaction', url: hotelSnapshot + '/backend/services/reservationService.ts' },
+      { label: 'Conflict and rollback tests', url: hotelSnapshot + '/backend/tests/reservations.test.ts' },
     ],
-    walkthrough: {"label":"Workflow walkthrough","url":"https://github.com/SohamxP/hotel-management-app#core-features"},
+    walkthrough: { label: 'Workflow walkthrough', url: hotelSnapshot + '/README.md#core-features' },
     subtitle: 'Hotel operations & reservations',
     period: 'Jan 2026 – May 2026',
-    description: 'A full-stack operations application for reservations, guests, billing, and reporting, built around real hotel workflows.',
+    description: 'I built a hotel management app where staff can check room availability, reserve a stay and review the bill.',
     points: [
-      'Implemented interval-overlap detection, composite database indexes, and serializable PostgreSQL transactions to prevent conflicting reservations and ensure atomic booking operations; validated booking conflicts and transaction rollback through integration tests.',
-      'Developed a full-stack hotel operations platform with JWT authentication, role-based access control, repository/service architecture, and signature-verified Stripe webhooks; deployed the Dockerized REST API with GitHub Actions CI.',
+      'I indexed reservation lookups by room and dates. An integration test checks overlapping stays. Another forces a failure while linking a guest and checks that the reservation rolls back.',
+      'Role checks limit what staff can do. The API verifies Stripe webhook signatures before processing payment events.',
     ],
     tags: ['React Native', 'Express', 'TypeScript', 'PostgreSQL', 'Prisma', 'Docker', 'Stripe'],
-    github: 'https://github.com/SohamxP/hotel-management-app',
+    github: hotelRepo,
   },
   {
     name: 'RideWise',
     summary: 'Comparing pickup locations and estimated fares across New York City.',
-    result: 'Trained and evaluated on 1.5 million historical trips',
-    highlights: [{"value":"1.5M","label":"Historical NYC trip records for ML training and validation"},{"value":"0.835 / 0.894 R²","label":"Uber / Lyft held-out validation scores"}],
-    technicalLinks: [{"label":"Architecture","url":"https://github.com/SohamxP/RideWise#architecture"},{"label":"Model validation","url":"https://github.com/SohamxP/RideWise#model-validation-results"}],
-    walkthrough: {"label":"App walkthrough","url":"https://github.com/SohamxP/RideWise#app-screenshots"},
-    subtitle: 'ML-powered ride decision app',
-    period: 'Oct 2025',
-    description: 'An Android app that uses route information and historical NYC trip data to compare estimated ride prices and smarter pickup options.',
-    points: [
-      'Developed provider-specific XGBoost regression pipelines using 1.5 million NYC trip records and temporal/geospatial feature engineering, achieving R² scores of 0.835 and 0.894 on approximately 299,000 chronologically held-out Uber and Lyft records.',
-      'Engineered route-aware recommendation algorithms combining geospatial taxi-zone resolution, Google Routes traffic data, and ML inference to evaluate alternative pickup locations and departure times; deployed the containerized FastAPI backend on Google Cloud Run.',
+    result: 'Lyft base fare predictions reached R² 0.894 on 73,894 later trips.',
+    highlights: [
+      { value: 'Uber · R² 0.835', label: '225,572 held-out trips. Mean absolute error of $4.90.' },
+      { value: 'Lyft · R² 0.894', label: '73,894 held-out trips. Mean absolute error of $3.15.' },
     ],
-    tags: ['Java', 'Android', 'Python', 'XGBoost', 'FastAPI', 'Google Maps', 'Google Cloud Run'],
-    github: 'https://github.com/SohamxP/RideWise',
+    technicalLinks: [
+      { label: 'Training and split', url: rideSnapshot + '/backend/ml/train.py' },
+      { label: 'Uber validation', url: rideSnapshot + '/backend/ml/artifacts/uber_metrics.json' },
+      { label: 'Lyft validation', url: rideSnapshot + '/backend/ml/artifacts/lyft_metrics.json' },
+      { label: 'Route lookup', url: rideSnapshot + '/backend/app/services/route_service.py' },
+    ],
+    walkthrough: { label: 'App screenshots', url: rideSnapshot + '/README.md#app-screenshots' },
+    subtitle: 'Android and applied machine learning',
+    period: 'Oct 2025',
+    description: 'Would a short walk change the estimated fare? I built an Android app to compare pickup locations and departure times using New York City trip data.',
+    points: [
+      'I filtered missing and implausible trips, then used distance, duration, pickup time and taxi zones to train separate XGBoost models on historical NYC base passenger fares.',
+      'The Java client uses Firebase Authentication and stores rides in Firestore. I packaged the FastAPI backend in Docker for Google Cloud Run.',
+    ],
+    tags: ['Java', 'Android', 'Python', 'XGBoost', 'Firebase', 'FastAPI', 'Google Routes API', 'Google Cloud Run'],
+    github: rideRepo,
   },
 ];
 
