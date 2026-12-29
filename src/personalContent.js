@@ -44,16 +44,6 @@ export const personal = {
       // Add your own dated thoughts here. Newest entries appear first.
       updates: [],
     },
-    {
-      title: 'GRANDMASTERS',
-      detail: 'Magnus Carlsen, Freestyle Chess & the battle for chess\'s future',
-      url: 'https://www.grandmastersdoc.com/',
-      category: 'Watching',
-      image: 'https://marketing.chess.com/grand-master-splash/synopsis-imgv2.jpg',
-      imageAlt: 'Official Grandmasters 2026 documentary theatrical trailer thumbnail',
-      imageCredit: 'Chess.com · official trailer',
-      imageSource: 'https://www.youtube.com/watch?v=QJ411MMkf7o',
-    }
   ],
   music: {
     // Add a new current track first; set archivedAt on an old one to preserve it.

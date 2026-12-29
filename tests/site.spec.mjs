@@ -322,6 +322,6 @@ test('current interests, archive and dated milestone stay distinct', async ({pag
   const watching = page.locator('#interests');
   await expect(watching.getByRole('link', {name: /The Flash — Season 4/})).toHaveAttribute('href',
     'https://tv.apple.com/us/season/season-4/umc.cmc.61jlz7b2cr9jnxndmjqa0wk0k?showId=umc.cmc.2urshcbgirl699xzm1uc6xxb4');
-  await expect(watching).toContainText('GRANDMASTERS');
+  await expect(page.locator('main')).not.toContainText('GRANDMASTERS');
   await expect(page.locator('.personal-archive-interest')).toContainText('World Chess Championship');
 });
