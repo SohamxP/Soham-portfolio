@@ -117,6 +117,7 @@ export function ProjectCaseStudy({project}) {
     <h2>Engineering decisions</h2>
     <ul className="detail-list">{project.points.map(p => <li key={p}>{p}</li>)}</ul>
     {inference ? <InferenceResults detail={detail}/> : <><h2>Results and evidence</h2>{detail.comparisons?.map(c => <BenchmarkFigure key={c.title} comparison={c}/>)}<Highlights project={project}/></>}
+    {detail.load && <><h2>What happened under load</h2><p>{detail.load}</p></>}
     <div className="project-links">{project.technicalLinks.map(l => <Out key={l.url} href={l.url}>{l.label}</Out>)}</div>
     <h2>Limitations</h2><p>{detail.limitation}</p>
     <h2>Next step</h2><p>{detail.next}</p>
