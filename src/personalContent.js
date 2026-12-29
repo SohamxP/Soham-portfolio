@@ -99,13 +99,13 @@ export const caseDetails = {
     next: 'Profile the page gathers on NVIDIA hardware before deciding whether a specialized kernel is worthwhile.',
   },
   plysense: {
-    architecture: 'The restored Vue 3 and Frappe UI board sends moves to Spring Boot. The game service checks legality and admits a bounded search. Inside the engine, bitboards track piece occupancy and reversible moves let the search reuse one position as it explores the tree. Browser Stockfish runs separately for private game review.',
-    reasoning: 'I kept one browser review worker. Splitting a replay across workers was faster but changed some recommended moves, which could change the positions selected for practice.',
+    architecture: 'The Vue board sends moves to Spring Boot for legal checks and replies. Game review takes a different path. Stockfish runs as WebAssembly in a browser worker, with analysis cached in IndexedDB so a saved game can reopen without repeating the search.',
+    reasoning: 'I kept one review worker. Splitting a 75-move replay between two workers cut the median from 7.67 to 3.97 seconds, but some recommended moves changed. That could change which decisions I get to practice.',
     comparisons: [{
       title: 'Median depth-4 search time',
       labels: ['Pinned baseline', 'Final · original evaluator', 'Final · tapered evaluator'],
       values: [14.884, 0.422, 0.387], unit: 'ms',
-      note: 'Median of three JVM fork medians over the same 32 positions on Apple M4. Baseline c8ee578 versus the final engine includes changes to search, evaluation and execution. Across the corpus, median allocated bytes fell from 2.72 GB to 8.52 kB.',
+      note: 'Median of three JVM fork medians over the same 32 positions on Apple M4. The 38.5× speedup compares c8ee578 with the tapered evaluator and includes changes to both search and evaluation. The middle row keeps the original evaluator to help separate those effects.',
       source: 'Depth-4 fork CSVs', url: chessSnapshot.replace('/blob/', '/tree/') + '/docs/benchmarks/milestone-m10',
     }],
     limitation: 'The paired tournament compares two internal configurations. It establishes neither an absolute Elo rating nor strength against external engines. The loopback overload test used a single active search and a two-request queue. Sustained deployment capacity is unmeasured.',
