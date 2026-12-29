@@ -21,7 +21,7 @@ export function pages() {
     const preview = path.startsWith('/work/') && screenshots[path.slice(6)]?.[0];
     const title = path === '/' ? name : name + ' | ' + profile.name;
     const person = { '@type': 'Person', name: profile.name, url: origin, sameAs: [profile.github, profile.linkedin] };
-    const schema = article ? { '@type': 'Article', headline: name, datePublished: article.date, author: person, url } : person;
+    const schema = article ? { '@type': 'Article', headline: name, datePublished: article.date, dateModified: article.updatedAt, author: person, url } : person;
     const head = renderToString(<>
       <title>{title}</title>
       <meta name="description" content={description}/>

@@ -152,7 +152,7 @@ function ArticleFigure({media}) {
 export function ArticlePage({article}) {
   return <article className="personal-article writing-article">
     <a className="personal-back" href="/writing">← All writing</a>
-    <header className="writing-header"><ArticleMeta article={article}/><h1>{article.title}</h1><p className="writing-subtitle">{article.summary}</p></header>
+    <header className="writing-header"><ArticleMeta article={article}/><h1>{article.title}</h1>{article.updatedAt && <p className="personal-meta">Updated <time dateTime={article.updatedAt}>{noteDate(article.updatedAt)}</time></p>}<p className="writing-subtitle">{article.summary}</p></header>
     {article.cover && <ArticleFigure media={article.cover}/>}
     {article.sections.map((s,index)=><section className="writing-section" key={s.title||index}>{s.title && <h2>{s.title}</h2>}{s.paragraphs.map((paragraph,i)=><p key={i}><ArticleText value={paragraph}/></p>)}{s.media && <ArticleFigure media={s.media}/>}{s.code&&<pre><code>{s.code}</code></pre>}</section>)}
     {article.project && <><h2>Related project</h2><a className="personal-more" href={'/work/'+article.project}>Read the case study ↗</a></>}

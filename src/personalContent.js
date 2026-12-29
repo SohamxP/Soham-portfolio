@@ -89,13 +89,13 @@ export const publishedArticles = articles.filter(a =>
 );
 export const caseDetails = {
   'llm-inference-engine': {
-    architecture: 'The public playground runs one CPU model in Docker on Google Cloud Run. The replica experiments ran as separate processes on one Mac.',
+    architecture: 'Transformers provides pretrained weights and tokenizers. I wrote the autoregressive loop, the request scheduler and a SmolLM2 forward path. The public Cloud Run demo serves DistilGPT2 on CPU. I tested multiple replicas as separate processes on one Mac',
     benchmarks: [
       { script: 'cache', artifact: 'cache-m4-mps', metric: 'Median generation time', change: '78% lower', labels: ['Recompute', 'Reuse KV'], values: [712.72, 158.73], unit: 'ms', workload: 'DistilGPT2, float32, M4 MPS. Ten runs per mode generated 32 tokens after a 192-token prompt, excluding tokenization and HTTP. Output IDs matched.' },
       { script: 'load', artifact: 'load-m4-mps', metric: 'Median SLO goodput', change: 'Fell beyond 12 offered requests/s', labels: ['12 offered/s', '16 offered/s'], values: [10.90, 5.60], unit: 'req/s', workload: 'DistilGPT2, M4 MPS, mixed prompt lengths and Poisson arrivals. Two five-second trials per rate. Goodput counts completions meeting both latency targets (250 ms to first token and 25 ms per output token). Twelve requests/s was the highest tested rate passing the 90% attainment and 5% rejection thresholds.' },
       { script: 'routing', artifact: 'routing-m4-cpu', metric: 'Median trial p95 time to first token', change: '72.8% lower', labels: ['Round robin', 'Least load'], values: [158.12, 42.97], unit: 'ms', workload: 'Two DistilGPT2 CPU replicas on one M4. Each policy ran two six-second trials at three requests/s, with three extra long requests sent directly to one replica. The result measures routing under deliberately uneven contention.' },
     ],
-    limitation: 'On a single 16-input, 32-output request, synchronous Hugging Face generation finished in 115 ms versus 162 ms for my dense engine on M4 MPS. Streaming and cancellation require coordination at each token. The paged cache uses PyTorch gathers. A fused PagedAttention kernel and multi-node performance remain untested.',
+    limitation: 'On a single 16-input, 32-output request, synchronous Hugging Face generation finished in 115 ms versus 162 ms for my dense engine on M4 MPS. I checked greedy outputs against reference decoding and tested cancellation, full queues and replica failures. A fused PagedAttention kernel and multi-node performance remain untested.',
     next: 'Profile the page gathers on NVIDIA hardware before deciding whether a specialized kernel is worthwhile.',
   },
   plysense: {

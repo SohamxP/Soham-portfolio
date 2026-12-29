@@ -113,7 +113,7 @@ test('published inference essay links to its case study and back', async ({page}
   const article = page.locator('.writing-list-item a');
   await expect(article).toHaveAttribute('href', path);
   await article.click();
-  await expect(page.locator('.writing-header time')).toHaveText('Dec 15, 2026');
+  await expect(page.locator('.writing-header .article-meta time')).toHaveText('Dec 15, 2026');
   await expect(page.locator('.writing-header')).not.toContainText('Local draft');
   await page.getByText('Read the case study').click();
   await expect(page.locator('h1')).toHaveText('LLM Inference Engine');
@@ -191,7 +191,7 @@ test('ratings update on both pages independently of the dated streak', async ({p
 test('case studies link out on demand and separate local benchmarks from the live demo', async ({page}) => {
   const serviceRequests = [];
   page.on('request', req => {
-    if (new URL(req.url()).hostname === 'llm-inference-engine-867262851386.us-central1.run.app') serviceRequests.push(req.url());
+    if (new URL(req.url()).hostname === 'inference.sohampanchal.dev') serviceRequests.push(req.url());
   });
   await page.goto('/');
   const rows = page.locator('.featured-work article');
@@ -200,7 +200,7 @@ test('case studies link out on demand and separate local benchmarks from the liv
     const links = rows.nth(i).locator('.project-links');
     await expect(links.getByText(/Case study/)).toHaveAttribute('href', '/work/' + slug);
     await expect(links.getByText(/GitHub/)).toHaveAttribute('href', 'https://github.com/SohamxP/' + ['llm-inference-engine','chess-engine','campus-ai'][i]);
-    await expect(links.getByText(/Live demo/)).toHaveAttribute('href', ['https://llm-inference-engine-867262851386.us-central1.run.app/#/playground', 'https://plysense.sohampanchal.dev/', 'https://campusai.sohampanchal.dev'][i]);
+    await expect(links.getByText(/Live demo/)).toHaveAttribute('href', ['https://inference.sohampanchal.dev/#/playground', 'https://plysense.sohampanchal.dev/', 'https://campusai.sohampanchal.dev'][i]);
   }
   await rows.first().getByText('Case study →').click();
   await expect(page.getByRole('heading',{name:/Local benchmarks · Apple M4/})).toBeVisible();
