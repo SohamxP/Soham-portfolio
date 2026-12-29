@@ -23,6 +23,15 @@ export const personal = {
   // Set archivedAt: 'YYYY-MM-DD' on a past interest to move it into the archive.
   interests: [
     {
+      title: 'The Flash — Season 4',
+      detail: 'I’m hooked on season four of the CW series.',
+      url: 'https://tv.apple.com/us/season/season-4/umc.cmc.61jlz7b2cr9jnxndmjqa0wk0k?showId=umc.cmc.2urshcbgirl699xzm1uc6xxb4',
+      category: 'Watching',
+      image: 'https://is1-ssl.mzstatic.com/image/thumb/Video113/v4/b3/37/fa/b337fad0-614e-6723-9fa5-170fcd36b37a/1271855948-WW-AMP_SF.lsr/480x270.jpg',
+      imageAlt: 'Grant Gustin as Barry Allen in The Flash',
+      imageCredit: '© Warner Bros. · Season artwork via Apple TV',
+    },
+    {
       title: 'World Chess Championship 2026',
       detail: 'D Gukesh vs Javokhir Sindarov',
       url: 'https://worldchampionship.fide.com/',
