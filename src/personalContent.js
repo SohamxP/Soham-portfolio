@@ -126,8 +126,8 @@ export const caseDetails = {
 };
 export const screenshots = {
   plysense: [
-    { src: '/ply-board.png', thumbnail: '/thumbs/ply-board.jpg', width: 1360, height: 960, alt: 'PlySense bitboard inspector showing board occupancy alongside its binary representation.' },
-    { src: '/ply-search.png', width: 1360, height: 960, alt: 'The search lab steps through alpha-beta pruning on an illustrative game tree.' },
+    { src: '/plysense-play.png', thumbnail: '/thumbs/plysense-play.jpg', width: 1360, height: 960, alt: 'A game against the PlySense Java engine after 4…Nxc3, with move history and depth-2 search statistics.' },
+    { src: '/plysense-alpha-beta.png', width: 1360, height: 960, alt: 'The PlySense search lab highlights two branches skipped by alpha-beta pruning in an example tree.' },
   ],
   campusai: [
     { src: '/campus-index.png', thumbnail: '/thumbs/campus-index.jpg', width: 1360, height: 960, alt: 'CampusAI comparing index latency and neighbor recall for recorded SciFact vector searches.' },
