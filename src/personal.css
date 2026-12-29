@@ -240,7 +240,6 @@
 .contacts .outline, .experience-link { border-color: var(--border); }
 .contacts .primary { color: var(--background); background: var(--foreground); }
 .contacts .primary:hover { background: var(--muted); color: var(--background); }
-.experience-link { display: inline-block; margin-top: 14px; }
 .section-bar { justify-content: space-between; padding-bottom: 16px; }
 .section-bar .section-title { margin: 0; }
 .section-bar a { font-size: 14px; }
@@ -311,6 +310,9 @@
   .project-entry:has(img) .project-links { margin-left: 0; }
 }
 @media(max-width:360px) {
+  .personal-heading .project-links { gap: 8px; }
+  .personal-heading .project-links a { font-size: 12px; }
+  .experience-link { padding-inline: 5px; }
   .personal-nav a { padding-inline: 4px; }
   .contacts a { font-size: 12px; padding-inline: 4px; gap: 4px; }
 }
